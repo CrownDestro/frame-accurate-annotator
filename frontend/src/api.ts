@@ -1,9 +1,33 @@
-export async function isServerReady(): Promise<boolean> {
+export type VideoSummary = {
+  id: number;
+  name: string;
+  width: number;
+  height: number;
+  frame_count: number;
+};
+
+async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  let response: Response;
   try {
-    const response = await fetch("/health");
-    return response.ok;
+    response = await fetch(url, options);
   } catch {
-    // fetch throws when the server cannot be reached at all.
-    return false;
+    // fetch throws only when the server cannot be reached at all.
+    throw new Error("The server cannot be reached. Check that it is running, then try again.");
   }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const hasMessage = typeof body?.detail === "string";
+    throw new Error(hasMessage ? body.detail : `The server returned error ${response.status}.`);
+  }
+  return response.json();
+}
+
+export function listVideos() {
+  return request<VideoSummary[]>("/videos");
+}
+
+export function uploadVideo(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return request<{ id: number; frame_count: number }>("/videos", { method: "POST", body: form });
 }

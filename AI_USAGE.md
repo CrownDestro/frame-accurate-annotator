@@ -15,3 +15,6 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Compose stack, `/health` | Claude Code | Two pytest tests; stopped the real database and saw a 503, restarted it and saw a 200 |
 | Database schema | Claude Code | Restarted the app with tables already present; a box on a missing frame was rejected by the foreign key |
 | React page served by FastAPI | Claude Code | Built in Docker; opened in headless Chrome and read the status text |
+| Test clip and gap scripts | Claude Code, from commands in the strategy | Read the binary strip from all 955 frames and found no mismatch; viewed the digits on four frames; gap counts saved in `results/clip_gaps.txt` |
+| Upload, frame times, Range | Claude Code | pytest compares every stored time with the original clip; tried odd-sized, rotated, trimmed and randomly timed files. This found that frames sharing one time were accepted; they are now rejected |
+| Upload form | Claude Code | Uploaded a text file and a real clip in Chrome |
