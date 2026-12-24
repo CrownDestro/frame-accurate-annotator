@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://annotator:annotator@db:5432/annotator
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # No host port: only the app needs the database, and 5432 may already be in use.
+  db:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: annotator
+      POSTGRES_PASSWORD: annotator
+      POSTGRES_DB: annotator
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h makes this wait for the real server, not the temporary one used during first setup.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "annotator"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db_data:
