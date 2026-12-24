@@ -6,6 +6,11 @@ export type VideoSummary = {
   frame_count: number;
 };
 
+export type VideoDetails = VideoSummary & {
+  // The display time of every frame in seconds. The index is the frame number.
+  frame_times: number[];
+};
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -24,6 +29,10 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 
 export function listVideos() {
   return request<VideoSummary[]>("/videos");
+}
+
+export function getVideo(id: number) {
+  return request<VideoDetails>(`/videos/${id}`);
 }
 
 export function uploadVideo(file: File) {

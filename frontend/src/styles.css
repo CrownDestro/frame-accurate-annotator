@@ -20,3 +20,39 @@ h2 {
   margin: 24px 0 8px;
   font-size: 17px;
 }
+
+.picture {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: black;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.check-videos video {
+  width: 48%;
+  margin-right: 1%;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border: 1px solid #c9ced6;
+  text-align: left;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}

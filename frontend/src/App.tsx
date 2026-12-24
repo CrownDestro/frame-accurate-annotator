@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
-import { listVideos, uploadVideo } from "./api";
-import type { VideoSummary } from "./api";
+import { getVideo, listVideos, uploadVideo } from "./api";
+import type { VideoDetails, VideoSummary } from "./api";
+import Player from "./Player";
 
 export default function App() {
   const [videos, setVideos] = useState<VideoSummary[]>([]);
+  const [current, setCurrent] = useState<VideoDetails | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     listVideos().then(setVideos, (error: Error) => setMessage(error.message));
   }, []);
+
+  function openVideo(id: number) {
+    getVideo(id).then(setCurrent, (error: Error) => setMessage(error.message));
+  }
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -44,11 +50,16 @@ export default function App() {
       <ul>
         {videos.map((video) => (
           <li key={video.id}>
-            <a href={`/videos/${video.id}/file`}>{video.name}</a> · {video.frame_count} frames ·{" "}
-            {video.width}×{video.height}
+            <button onClick={() => openVideo(video.id)}>{video.name}</button> · {video.frame_count}{" "}
+            frames · {video.width}×{video.height}
           </li>
         ))}
       </ul>
+      {/* The key makes a fresh player for each video. */}
+      {current && <Player key={current.id} video={current} />}
+      <p>
+        <a href="/selfcheck">Frame accuracy self-check</a>
+      </p>
     </main>
   );
 }
