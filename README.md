@@ -10,7 +10,8 @@ You need Docker, and port 8000 free.
 docker compose up
 ```
 
-Open http://localhost:8000. The first start converts three demo clips, so the page takes about
+Open http://localhost:8000. The first run needs internet and a few minutes to build. It then converts
+three demo clips, so the page takes about
 half a minute more to appear. Upload a clip, or open a demo clip, and drag on the picture to draw a box.
 Press `?` for the keyboard shortcuts.
 
@@ -97,5 +98,5 @@ npx playwright test
 ## Credits
 
 Demo clip: "Foilcat passing slower ferry in Hong Kong" by Leonhard Weese, CC BY 3.0, trimmed and
-resized. See [`samples/CREDITS.md`](samples/CREDITS.md). AI tools wrote most of the code:
+resized. See [`samples/CREDITS.md`](samples/CREDITS.md). AI tools wrote the code and this README:
 [`AI_USAGE.md`](AI_USAGE.md) says what and how it was checked.
