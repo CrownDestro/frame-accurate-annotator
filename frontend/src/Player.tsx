@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Rect, VideoDetails } from "./api";
 import BoxLayer from "./BoxLayer";
 import BoxList from "./BoxList";
+import { ShortcutHelp, useShortcuts } from "./Shortcuts";
 import { useBoxes } from "./useBoxes";
 import { useFrameSeek } from "./useFrameSeek";
 
@@ -13,14 +14,18 @@ const COLOURS = ["#ffb000", "#00c2ff", "#ff5fa2", "#7ee081", "#c79bff", "#ff7a45
 export default function Player({ video }: { video: VideoDetails }) {
   const { videoRef, frame, requested, phase, isMismatch, seekTo, handlePlay, handlePause } =
     useFrameSeek(video.frame_times);
-  const { boxes, hasUnsaved, error, addBox, changeBox, removeBox, retry } = useBoxes(video.id);
+  const { boxes, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, undo, retry } =
+    useBoxes(video.id);
+  const jumpInput = useRef<HTMLInputElement>(null);
   const [jumpText, setJumpText] = useState("");
   const [addedLabels, setAddedLabels] = useState<string[]>([]);
   const [newBoxLabel, setNewBoxLabel] = useState(FIRST_LABELS[0]);
   const [selectedKey, setSelectedKey] = useState<number | null>(null);
+  const [notice, setNotice] = useState({ frame: 0, text: "" });
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const lastFrame = video.frame_count - 1;
-  const isLocked = phase !== "ready";
+  const isLocked = phase !== "ready" || !isLoaded;
   const frameBoxes = boxes.filter((box) => box.frame_index === frame);
   // Looked up among this frame's boxes, so a box on another frame can never be changed.
   const selected = isLocked ? undefined : frameBoxes.find((box) => box.key === selectedKey);
@@ -30,6 +35,8 @@ export default function Player({ video }: { video: VideoDetails }) {
   function handleJump(event: FormEvent) {
     event.preventDefault();
     if (jumpText !== "") seekTo(Number(jumpText));
+    // Leave the number field, so that the arrow keys change the frame again.
+    jumpInput.current!.blur();
   }
 
   function togglePlay() {
@@ -50,8 +57,57 @@ export default function Player({ video }: { video: VideoDetails }) {
 
   function drawBox(rect: Rect) {
     // frame is the one the browser confirmed, not the one that was requested.
-    setSelectedKey(addBox({ ...rect, frame_index: frame, label: newBoxLabel }));
+    const [key] = addBoxes([{ ...rect, frame_index: frame, label: newBoxLabel }]);
+    setSelectedKey(key);
   }
+
+  function copyPrevious() {
+    if (isLocked) return;
+    const previous = boxes.filter((box) => box.frame_index === frame - 1);
+    if (previous.length === 0) {
+      setNotice({ frame, text: "The previous frame has no boxes to copy." });
+      return;
+    }
+    const question = "This frame already has boxes. Add copies of the previous frame's boxes too?";
+    if (frameBoxes.length > 0 && !window.confirm(question)) return;
+    const copies = previous.map(({ label, x, y, w, h }) => ({ frame_index: frame, label, x, y, w, h }));
+    setSelectedKey(addBoxes(copies)[0]);
+    setNotice({ frame, text: `Copied ${copies.length} from frame ${frame - 1}.` });
+  }
+
+  function selectNext() {
+    if (isLocked || frameBoxes.length === 0) return false;
+    // With nothing selected indexOf gives -1, so this starts at the first box.
+    const next = (frameBoxes.indexOf(selected!) + 1) % frameBoxes.length;
+    setSelectedKey(frameBoxes[next].key);
+    return true;
+  }
+
+  function nudge(dx: number, dy: number) {
+    if (!selected) return;
+    const x = Math.min(Math.max(selected.x + dx, 0), video.width - selected.w);
+    const y = Math.min(Math.max(selected.y + dy, 0), video.height - selected.h);
+    if (x !== selected.x || y !== selected.y) changeBox(selected.key, { x, y });
+  }
+
+  function undoLast() {
+    const changedFrame = undo();
+    // Go to the change, so an undo never happens out of sight.
+    if (changedFrame !== null && changedFrame !== frame) seekTo(changedFrame);
+  }
+
+  useShortcuts({
+    stepBy: (frames) => seekTo(frame + frames),
+    focusJump: () => jumpInput.current!.select(),
+    togglePlay,
+    chooseLabelNumber: (number) => labels[number - 1] && chooseLabel(labels[number - 1]),
+    copyPrevious,
+    selectNext,
+    nudge,
+    deleteSelected: () => selected && removeBox(selected.key),
+    undo: undoLast,
+    toggleHelp: () => setIsHelpOpen(!isHelpOpen),
+  });
 
   return (
     <section>
@@ -112,6 +168,7 @@ export default function Player({ video }: { video: VideoDetails }) {
           <label>
             Go to frame{" "}
             <input
+              ref={jumpInput}
               type="number"
               min={0}
               max={lastFrame}
@@ -123,6 +180,16 @@ export default function Player({ video }: { video: VideoDetails }) {
         </form>
         <span data-testid="save-state">{hasUnsaved ? "Not all changes are saved" : "All changes saved"}</span>
       </div>
+      <div className="controls">
+        <button onClick={copyPrevious}>Copy previous (C)</button>
+        <button onClick={undoLast}>Undo (Ctrl + Z)</button>
+        <button aria-expanded={isHelpOpen} onClick={() => setIsHelpOpen(!isHelpOpen)}>
+          Shortcuts (?)
+        </button>
+        <a href={`/videos/${video.id}/export`}>Download COCO</a>
+        {notice.frame === frame && <span role="status">{notice.text}</span>}
+      </div>
+      {isHelpOpen && <ShortcutHelp />}
       {error && (
         <p role="alert">
           {error} {boxes.some((box) => box.state === "failed") && <button onClick={retry}>Retry</button>}

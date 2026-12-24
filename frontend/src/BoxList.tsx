@@ -24,16 +24,19 @@ export default function BoxList(props: Props) {
     const label = newLabel.trim();
     if (label) props.onAddLabel(label);
     setNewLabel("");
+    // Leave the text field, so that shortcuts work again.
+    (document.activeElement as HTMLElement).blur();
   }
 
   return (
     <aside>
       <h3>{selectedKey === null ? "Label for new boxes" : "Label of the selected box"}</h3>
       <ul className="labels">
-        {labels.map((label) => (
+        {labels.map((label, index) => (
           <li key={label}>
             <button aria-pressed={label === currentLabel} onClick={() => props.onChooseLabel(label)}>
-              <span style={{ color: colourOf(label) }}>■</span> {label}
+              <span style={{ color: colourOf(label) }}>■</span>{" "}
+              {index < 9 && <kbd>{index + 1}</kbd>} {label}
             </button>
           </li>
         ))}
@@ -50,7 +53,7 @@ export default function BoxList(props: Props) {
       </form>
 
       <h3>Boxes on this frame</h3>
-      {isLocked && <p>Shown when the frame is confirmed.</p>}
+      {isLocked && <p>Shown when the frame is confirmed and its boxes are loaded.</p>}
       {!isLocked && boxes.length === 0 && <p>None yet. Drag on the picture to draw one.</p>}
       <ul className="labels">
         {!isLocked &&

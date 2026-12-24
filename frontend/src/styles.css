@@ -179,3 +179,11 @@ button[aria-pressed="true"] {
   border-color: #1c2430;
   background: #dfe6f0;
 }
+
+kbd {
+  padding: 0 5px;
+  border: 1px solid #b9c0ca;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+}

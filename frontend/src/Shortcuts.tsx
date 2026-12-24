@@ -1,0 +1,89 @@
+import { useEffect } from "react";
+
+const HELP = [
+  ["← →", "One frame back or forward"],
+  ["Shift + ← →", "Ten frames back or forward"],
+  ["G", "Type a frame number"],
+  ["Space", "Play or pause"],
+  ["1 to 9", "Choose a label; also relabels the selected box"],
+  ["C", "Copy the previous frame's boxes to this frame"],
+  ["Tab", "Select the next box"],
+  ["Alt + arrows", "Move the selected box by 1 pixel"],
+  ["Delete", "Delete the selected box"],
+  ["Ctrl + Z", "Undo"],
+  ["?", "Show or hide this list"],
+];
+
+type Actions = {
+  stepBy: (frames: number) => void;
+  focusJump: () => void;
+  togglePlay: () => void;
+  chooseLabelNumber: (number: number) => void;
+  copyPrevious: () => void;
+  // Returns false if there is no box to select, so Tab can do its usual job.
+  selectNext: () => boolean;
+  nudge: (dx: number, dy: number) => void;
+  deleteSelected: () => void;
+  undo: () => void;
+  toggleHelp: () => void;
+};
+
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/** Runs the action for a key. Returns false if the key is not one of ours. */
+function handleKey(event: KeyboardEvent, actions: Actions) {
+  const key = event.key.toLowerCase();
+  if (event.ctrlKey || event.metaKey) {
+    if (key !== "z" || event.shiftKey) return false;
+    actions.undo();
+    return true;
+  }
+
+  const arrow = ARROWS[event.key];
+  if (arrow && event.altKey) actions.nudge(...arrow);
+  else if (arrow && arrow[0] !== 0) actions.stepBy(arrow[0] * (event.shiftKey ? 10 : 1));
+  else if (key === "g") actions.focusJump();
+  else if (key === " ") actions.togglePlay();
+  else if (key >= "1" && key <= "9") actions.chooseLabelNumber(Number(key));
+  else if (key === "c") actions.copyPrevious();
+  else if (key === "delete") actions.deleteSelected();
+  else if (key === "?") actions.toggleHelp();
+  // Tab is ours only when no button or link has the focus, so the page still works by keyboard.
+  else if (key === "tab" && !event.shiftKey && document.activeElement === document.body) {
+    return actions.selectNext();
+  } else return false;
+  return true;
+}
+
+export function useShortcuts(actions: Actions) {
+  // No dependency list: the listener is replaced on every render, so it always has fresh values.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.target instanceof HTMLInputElement) return;
+      // Stops the browser's own action, such as Alt + ← leaving the page.
+      if (handleKey(event, actions)) event.preventDefault();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+}
+
+export function ShortcutHelp() {
+  return (
+    <table className="shortcuts">
+      <tbody>
+        {HELP.map(([keys, action]) => (
+          <tr key={keys}>
+            <th scope="row">{keys}</th>
+            <td>{action}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

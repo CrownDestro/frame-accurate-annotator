@@ -3,7 +3,8 @@ import { ApiError, createBox, deleteBox, listBoxes, updateBox } from "./api";
 import type { NewBox, SavedBox } from "./api";
 
 // key identifies a box on this page from the moment it is drawn.
-// saved is the server's id and version, or null until the first save finishes.
+// saved is the server's id and version, or null while the server has no such box.
+// A deleted box stays in the list, hidden, so that undo can bring it back.
 export type Box = NewBox & {
   key: number;
   saved: { id: number; version: number } | null;
@@ -21,8 +22,12 @@ export function useBoxes(videoId: number) {
   // The ref always holds the newest boxes, for saves that run after a wait.
   const newest = useRef<Box[]>([]);
   const [boxes, setBoxes] = useState<Box[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState("");
   const queue = useRef(Promise.resolve());
+  const waiting = useRef(new Set<number>());
+  // How to reverse each change, newest last, and the frame it was on.
+  const undoSteps = useRef<{ frame: number; reverse: () => void }[]>([]);
 
   function replaceAll(next: Box[]) {
     newest.current = next;
@@ -35,20 +40,28 @@ export function useBoxes(videoId: number) {
 
   useEffect(() => {
     listBoxes(videoId).then(
-      (saved) => replaceAll(saved.map(fromServer)),
+      (saved) => {
+        replaceAll(saved.map(fromServer));
+        setIsLoaded(true);
+      },
       (problem: Error) => setError(`The boxes could not be loaded. ${problem.message}`),
     );
   }, [videoId]);
 
+  function findBox(key: number) {
+    return newest.current.find((box) => box.key === key)!;
+  }
+
+  // Makes the server match the newest state of one box.
   async function sendToServer(key: number) {
-    const box = newest.current.find((candidate) => candidate.key === key);
-    if (!box) return;
+    waiting.current.delete(key);
+    const box = findBox(key);
     const { frame_index, label, x, y, w, h, saved } = box;
     const values = { frame_index, label, x, y, w, h };
     try {
       if (box.deleted) {
         if (saved) await deleteBox(videoId, saved.id);
-        replaceAll(newest.current.filter((candidate) => candidate.key !== key));
+        patch(key, { saved: null, state: "saved" });
       } else {
         const { id, version } = saved
           ? await updateBox(videoId, saved.id, saved.version, values)
@@ -67,8 +80,9 @@ export function useBoxes(videoId: number) {
       const { id, version, ...values } = (problem as ApiError).body.current as SavedBox;
       patch(box.key, { ...values, saved: { id, version }, state: "saved" });
       setError("Someone else changed this box first, so their version is shown now.");
-    } else if (status === 404 && box.deleted) {
-      replaceAll(newest.current.filter((candidate) => candidate.key !== box.key));
+    } else if (status === 404) {
+      patch(box.key, { saved: null, state: "saved", deleted: true });
+      if (!box.deleted) setError("Someone else deleted this box, so it is gone here too.");
     } else {
       // A box that could not be deleted comes back, so the screen matches what is stored.
       patch(box.key, { state: "failed", deleted: false });
@@ -79,24 +93,48 @@ export function useBoxes(videoId: number) {
   // One save at a time: a box moved while it is first being saved needs the id from that save.
   function save(key: number) {
     patch(key, { state: "saving" });
+    // A save that has not started yet will send the newest values anyway.
+    if (waiting.current.has(key)) return;
+    waiting.current.add(key);
     queue.current = queue.current.then(() => sendToServer(key));
   }
 
-  function addBox(values: NewBox) {
-    const key = ++lastKey;
-    replaceAll([...newest.current, { ...values, key, saved: null, state: "saving", deleted: false }]);
-    save(key);
-    return key;
-  }
-
-  function changeBox(key: number, changes: Partial<NewBox>) {
+  function apply(key: number, changes: Partial<Box>) {
     patch(key, changes);
     save(key);
   }
 
+  function addBoxes(newBoxes: NewBox[]) {
+    const added = newBoxes.map(
+      (values): Box => ({ ...values, key: ++lastKey, saved: null, state: "saving", deleted: false }),
+    );
+    replaceAll([...newest.current, ...added]);
+    added.forEach((box) => save(box.key));
+    undoSteps.current.push({
+      frame: added[0].frame_index,
+      reverse: () => added.forEach((box) => apply(box.key, { deleted: true })),
+    });
+    return added.map((box) => box.key);
+  }
+
+  function changeBox(key: number, changes: Partial<NewBox>) {
+    const { frame_index, label, x, y, w, h } = findBox(key);
+    const before = { label, x, y, w, h };
+    undoSteps.current.push({ frame: frame_index, reverse: () => apply(key, before) });
+    apply(key, changes);
+  }
+
   function removeBox(key: number) {
-    patch(key, { deleted: true });
-    save(key);
+    const frame = findBox(key).frame_index;
+    undoSteps.current.push({ frame, reverse: () => apply(key, { deleted: false }) });
+    apply(key, { deleted: true });
+  }
+
+  /** Reverses the last change and returns its frame, or null if there is nothing to undo. */
+  function undo() {
+    const step = undoSteps.current.pop();
+    step?.reverse();
+    return step ? step.frame : null;
   }
 
   function retry() {
@@ -113,5 +151,5 @@ export function useBoxes(videoId: number) {
   }, [hasUnsaved]);
 
   const visible = boxes.filter((box) => !box.deleted);
-  return { boxes: visible, hasUnsaved, error, addBox, changeBox, removeBox, retry };
+  return { boxes: visible, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, undo, retry };
 }
