@@ -8,7 +8,7 @@ class VideoError(Exception):
 def run(command):
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
-        raise VideoError("This file could not be read as a video. Try an MP4, MOV or WebM file.")
+        raise VideoError("This file could not be read as a video. Try an MP4, MOV, MKV or WebM file.")
     return result.stdout
 
 
@@ -21,7 +21,8 @@ def read_size(path):
     ])
     if not output.strip():
         raise VideoError("This file has no video in it. Upload a file that contains video.")
-    width, height = output.strip().split(",")[:2]
+    # Some files, such as .ts, list the same stream twice.
+    width, height = output.split()[0].split(",")[:2]
     return int(width), int(height)
 
 
@@ -31,7 +32,13 @@ def read_frame_times(path):
         "ffprobe", "-v", "error", "-select_streams", "V:0",
         "-show_entries", "frame=best_effort_timestamp_time", "-of", "csv=p=0", path,
     ])
-    return [float(line.split(",")[0]) for line in output.splitlines() if line]
+    times = [line.split(",")[0] for line in output.splitlines() if line]
+    if "N/A" in times:
+        raise VideoError(
+            "This file does not say when each frame is shown, so frames cannot be numbered safely. "
+            "Save it as an MP4 and retry."
+        )
+    return [float(time) for time in times]
 
 
 def reencode(source, target):

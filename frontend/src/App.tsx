@@ -42,7 +42,7 @@ export default function App() {
       <h1>Frame-accurate annotator</h1>
       <label>
         Upload a clip{" "}
-        <input type="file" accept="video/*" disabled={isUploading} onChange={handleFile} />
+        <input type="file" accept="video/*,.mkv,.mov" disabled={isUploading} onChange={handleFile} />
       </label>
       <p role="status">{message}</p>
       <h2>Videos</h2>
