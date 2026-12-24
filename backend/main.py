@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
@@ -36,6 +37,20 @@ def find_video(video_id):
     return found
 
 
+# FastAPI answers with a list of details. This makes it one sentence, like every other error here.
+@app.exception_handler(RequestValidationError)
+def handle_invalid_request(request, error):
+    problem = error.errors()[0]
+    field = problem["loc"][-1]
+    if problem["type"] == "json_invalid":
+        message = "The request body is not valid JSON."
+    elif problem["type"] == "missing":
+        message = f"'{field}' is missing."
+    else:
+        message = f"'{field}' is not valid. {problem['msg']}."
+    return JSONResponse({"detail": message}, 422)
+
+
 # A value the database cannot hold, such as a number that is far too large.
 @app.exception_handler(psycopg.DataError)
 def handle_bad_value(request, error):
@@ -55,6 +70,9 @@ def health():
 def upload_video(file: UploadFile):
     if file.size > MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(413, f"The file is larger than {MAX_UPLOAD_MB} MB. Upload a shorter clip.")
+
+    if file.size == 0:
+        raise HTTPException(400, "The file is empty. Choose another file.")
 
     # Our own file names: the uploaded name could clash or contain a path.
     file_id = uuid4().hex
