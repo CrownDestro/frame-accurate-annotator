@@ -18,6 +18,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      # The first start converts the demo clips before it answers.
+      start_period: 180s
 
   # No host port: only the app needs the database, and 5432 may already be in use.
   db:

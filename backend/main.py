@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 import coco
 import db
+import seed
 import video
 
 DATA_DIR = Path(os.environ["DATA_DIR"])
@@ -24,6 +25,7 @@ MAX_UPLOAD_MB = 200
 async def lifespan(app):
     # Runs once at startup, before the first request.
     db.create_tables()
+    seed.load_demo(DATA_DIR)
     yield
 
 
