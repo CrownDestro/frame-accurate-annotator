@@ -84,5 +84,10 @@ def get_video_file(video_id: int):
     return FileResponse(find_video(video_id)["file_path"], media_type="video/mp4")
 
 
+@app.get("/selfcheck", include_in_schema=False)
+def selfcheck_page():
+    return FileResponse("static/index.html")
+
+
 # Must stay last: "/" matches every address the routes above did not.
 app.mount("/", StaticFiles(directory="static", html=True))
