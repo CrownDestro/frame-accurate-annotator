@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export const SEEK_METHOD = "v2: seek to the middle of the frame, confirm with mediaTime";
+export const SEEK_METHOD = "v3: v2, with clips re-encoded without B-frames";
 
 type Phase = "seeking" | "playing" | "ready";
 

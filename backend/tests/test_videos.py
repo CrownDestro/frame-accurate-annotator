@@ -89,3 +89,13 @@ def test_frames_sharing_a_time_are_rejected(client, tmp_path):
     response = upload(client, clip)
     assert response.status_code == 400
     assert "share the same time" in response.json()["detail"]
+
+
+def test_stored_copy_has_no_b_frames(tmp_path):
+    target = str(tmp_path / "web.mp4")
+    video.prepare("/samples/vfr.mp4", target)
+    types = video.run([
+        "ffprobe", "-v", "error", "-select_streams", "V:0",
+        "-show_entries", "frame=pict_type", "-of", "csv=p=0", target,
+    ])
+    assert "B" not in types
