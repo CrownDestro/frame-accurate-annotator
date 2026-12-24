@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
+import coco
 import db
 import video
 
@@ -188,6 +189,15 @@ def delete_box(video_id: int, box_id: int | None = None, body: BoxId = BoxId()):
     find_video(video_id)
     box = find_box(video_id, box_id if box_id is not None else body.id)
     db.delete_box(video_id, box["id"])
+
+
+@app.get("/videos/{video_id}/export")
+def export_coco(video_id: int):
+    video = find_video(video_id)
+    content = coco.build_coco(video, db.list_boxes(video_id), db.get_frame_times(video_id))
+    # attachment makes the browser download the file instead of showing it.
+    file_name = f"video_{video_id}_coco.json"
+    return JSONResponse(content, headers={"Content-Disposition": f'attachment; filename="{file_name}"'})
 
 
 @app.get("/selfcheck", include_in_schema=False)
