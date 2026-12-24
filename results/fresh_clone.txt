@@ -1,0 +1,5 @@
+Fresh clone of commit cf6d093 in a new folder, with new volumes, on the computer in machine.txt.
+docker compose build --no-cache: 86 s (base images were already downloaded)
+docker compose up until /health answered: 30 s, with 3 demo clips
+pytest: 55 passed. Playwright: 15 passed.
+make_clips.sh rebuilt cfr_2997.mp4 and vfr.mp4 with the same MD5 as the committed files.
