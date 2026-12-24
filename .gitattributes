@@ -1,0 +1,3 @@
+* text=auto
+# A Windows checkout would otherwise add CRLF, which breaks shell scripts in Linux.
+*.sh text eol=lf
