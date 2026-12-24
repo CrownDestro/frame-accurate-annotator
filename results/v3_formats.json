@@ -1,0 +1,13 @@
+[
+  {"file":"audio.mp4","frames":179,"missed":0,"wrongNumber":0},
+  {"file":"clip.mov","frames":200,"missed":0,"wrongNumber":0},
+  {"file":"clip.webm","frames":120,"missed":0,"wrongNumber":0},
+  {"file":"clip.mkv","frames":200,"missed":0,"wrongNumber":0},
+  {"file":"rotated.mp4","frames":120,"missed":0,"wrongNumber":0},
+  {"file":"fps60.mp4","frames":300,"missed":0,"wrongNumber":0},
+  {"file":"odd.mp4","frames":120,"missed":0,"wrongNumber":0},
+  {"file":"one.mp4","frames":1,"missed":0,"wrongNumber":0},
+  {"file":"clip.ts","frames":92,"missed":1,"wrongNumber":1,"note":"This test file was cut without re-encoding and really lacks pictures 91 and 92, so its last frame reads 93. ffmpeg reads the same from the file. See clean.ts."},
+  {"file":"hdr.mov","frames":90,"missed":0,"wrongNumber":0},
+  {"file":"clean.ts","frames":120,"missed":0,"wrongNumber":0}
+]

@@ -24,3 +24,7 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Box editor | Claude Code | `e2e/editor.spec.ts` draws, moves, resizes, relabels and deletes in Chrome and compares with the stored values. On an old copy with B-frames, asked for frame 239, saw 240, and the box was stored on 240 |
 | COCO export | Claude Code | pytest rebuilds every box from the export and compares it with the stored boxes and with the values first sent |
 | Shortcuts, copy previous, undo | Claude Code | `e2e/shortcuts.spec.ts` presses the real keys in Chrome and compares with the stored boxes, including carrying two boxes across 30 frames |
+| Input formats | Claude Code | Made ten kinds of file from the numbered clips, uploaded them and compared every frame's picture with its number in Chrome (`results/v3_formats.json`). This found that `.ts` and raw H.264 files caused a server error; both are fixed |
+| Error messages | Claude Code | pytest checks the sentence for missing, wrong and broken input |
+| Demo data (`seed.py`) | Claude Code; box positions chosen by eye from the frames | Started on empty volumes, killed it during conversion, started again and restarted: always three clips and twelve boxes, never twice. Looked at six of the frames with boxes in Chrome |
+| Fix to autosave | Claude Code | A browser test failed once and showed that a box could be called saved while a newer change was waiting. A slowed-network test failed before the fix and passed after it |
