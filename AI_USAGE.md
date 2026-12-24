@@ -18,3 +18,5 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Test clip and gap scripts | Claude Code, from commands in the strategy | Read the binary strip from all 955 frames and found no mismatch; viewed the digits on four frames; gap counts saved in `results/clip_gaps.txt` |
 | Upload, frame times, Range | Claude Code | pytest compares every stored time with the original clip; tried odd-sized, rotated, trimmed and randomly timed files. This found that frames sharing one time were accepted; they are now rejected |
 | Upload form | Claude Code | Uploaded a text file and a real clip in Chrome |
+| Player and seeking (`useFrameSeek.ts`) | Claude Code | Three versions measured with the same seed; raw output in `results/v1_*`, `v2_*`, `v3_*`. The strategy predicted the misses before keyframes. It did not predict two problems found here: jumping twice to one frame hung an early v2, and v2 missed the last variable-rate frame |
+| Self-check page | Claude Code | Read each picture again 300 ms later on 100 seeks and got the same number, so v1 misses are not caused by reading too early |
