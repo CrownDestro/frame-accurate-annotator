@@ -1,10 +1,20 @@
+from contextlib import asynccontextmanager
+
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 import db
 
-app = FastAPI(title="Frame-accurate annotator")
+
+@asynccontextmanager
+async def lifespan(app):
+    # Runs once at startup, before the first request.
+    db.create_tables()
+    yield
+
+
+app = FastAPI(title="Frame-accurate annotator", lifespan=lifespan)
 
 
 @app.get("/health")
