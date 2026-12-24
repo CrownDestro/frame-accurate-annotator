@@ -99,3 +99,13 @@ def test_stored_copy_has_no_b_frames(tmp_path):
         "-show_entries", "frame=pict_type", "-of", "csv=p=0", target,
     ])
     assert "B" not in types
+
+
+def test_non_square_pixels_are_made_square(tmp_path):
+    source, target = str(tmp_path / "wide.mp4"), str(tmp_path / "web.mp4")
+    make_clip(source, "testsrc2=size=320x240:rate=10", "-t", "1", "-vf", "setsar=4/3")
+    video.prepare(source, target)
+    ratio = video.run([
+        "ffprobe", "-v", "error", "-show_entries", "stream=sample_aspect_ratio", "-of", "csv=p=0", target,
+    ])
+    assert ratio.strip() == "1:1"

@@ -37,10 +37,11 @@ def read_frame_times(path):
 def reencode(source, target):
     # passthrough keeps every frame and its time. The pad makes odd sizes even, as H.264 needs.
     # -bf 0 turns B-frames off: with them, a seek just before a keyframe showed the keyframe.
+    # setsar=1 makes pixels square, so the browser does not stretch the picture under the boxes.
     run([
         "ffmpeg", "-y", "-v", "error", "-i", source, "-map", "0:V:0", "-an",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2,setsar=1",
         "-g", "15", "-bf", "0", "-fps_mode", "passthrough", "-movflags", "+faststart", target,
     ])
 
