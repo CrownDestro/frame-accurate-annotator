@@ -1,0 +1,11 @@
+{
+  "name": "frame-accuracy-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "accuracy": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
