@@ -5,7 +5,9 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://annotator:annotator@db:5432/annotator
+      DATA_DIR: /data
     volumes:
+      - video_data:/data
       - ./samples:/samples
       - ./scripts:/scripts:ro
     depends_on:
@@ -35,3 +37,4 @@ services:
 
 volumes:
   db_data:
+  video_data:
