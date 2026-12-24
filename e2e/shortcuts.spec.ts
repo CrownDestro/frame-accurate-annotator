@@ -126,3 +126,20 @@ test("letters typed in a text field are not shortcuts", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expectFrame(page, 101);
 });
+
+test("a change made during a save is not called saved too early", async ({ page, request }) => {
+  await drag(page, [600, 200], [800, 300]);
+  await waitUntilSaved(page);
+  const [box] = await storedBoxes(request, FIRST);
+
+  await page.route("**/boxes/*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  const firstSave = page.waitForRequest((sent) => sent.method() === "PATCH");
+  await page.keyboard.press("Alt+ArrowRight");
+  await firstSave;
+  await page.keyboard.press("Alt+ArrowRight");
+  await waitUntilSaved(page);
+  expect((await storedBoxes(request, FIRST))[0].x).toBe(box.x + 2);
+});

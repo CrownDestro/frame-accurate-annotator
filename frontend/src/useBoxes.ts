@@ -52,6 +52,11 @@ export function useBoxes(videoId: number) {
     return newest.current.find((box) => box.key === key)!;
   }
 
+  // A box changed while its last save was being sent still has a save waiting.
+  function stateAfterSave(key: number) {
+    return waiting.current.has(key) ? "saving" : "saved";
+  }
+
   // Makes the server match the newest state of one box.
   async function sendToServer(key: number) {
     waiting.current.delete(key);
@@ -61,12 +66,12 @@ export function useBoxes(videoId: number) {
     try {
       if (box.deleted) {
         if (saved) await deleteBox(videoId, saved.id);
-        patch(key, { saved: null, state: "saved" });
+        patch(key, { saved: null, state: stateAfterSave(key) });
       } else {
         const { id, version } = saved
           ? await updateBox(videoId, saved.id, saved.version, values)
           : await createBox(videoId, values);
-        patch(key, { saved: { id, version }, state: "saved" });
+        patch(key, { saved: { id, version }, state: stateAfterSave(key) });
       }
       setError("");
     } catch (problem) {
@@ -78,10 +83,10 @@ export function useBoxes(videoId: number) {
     const status = problem instanceof ApiError ? problem.status : 0;
     if (status === 409) {
       const { id, version, ...values } = (problem as ApiError).body.current as SavedBox;
-      patch(box.key, { ...values, saved: { id, version }, state: "saved" });
+      patch(box.key, { ...values, saved: { id, version }, state: stateAfterSave(box.key) });
       setError("Someone else changed this box first, so their version is shown now.");
     } else if (status === 404) {
-      patch(box.key, { saved: null, state: "saved", deleted: true });
+      patch(box.key, { saved: null, state: stateAfterSave(box.key), deleted: true });
       if (!box.deleted) setError("Someone else deleted this box, so it is gone here too.");
     } else {
       // A box that could not be deleted comes back, so the screen matches what is stored.
