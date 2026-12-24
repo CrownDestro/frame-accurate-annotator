@@ -22,3 +22,5 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Self-check page | Claude Code | Read each picture again 300 ms later on 100 seeks and got the same number, so v1 misses are not caused by reading too early |
 | Boxes API | Claude Code | pytest covers all three ways to send the box id, missing frames, bad values and a 409 on an old version |
 | Box editor | Claude Code | `e2e/editor.spec.ts` draws, moves, resizes, relabels and deletes in Chrome and compares with the stored values. On an old copy with B-frames, asked for frame 239, saw 240, and the box was stored on 240 |
+| COCO export | Claude Code | pytest rebuilds every box from the export and compares it with the stored boxes and with the values first sent |
+| Shortcuts, copy previous, undo | Claude Code | `e2e/shortcuts.spec.ts` presses the real keys in Chrome and compares with the stored boxes, including carrying two boxes across 30 frames |
