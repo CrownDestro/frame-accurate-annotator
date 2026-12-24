@@ -5,7 +5,8 @@ export default defineConfig({
   workers: 1,
   timeout: 300_000,
   use: {
-    baseURL: "http://localhost:8000",
+    // BASE_URL lets the tests use another copy of the app, such as a fresh clone.
+    baseURL: process.env.BASE_URL ?? "http://localhost:8000",
     // The installed Chrome, because Playwright's own Chromium cannot play H.264.
     channel: "chrome",
   },
