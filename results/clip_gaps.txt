@@ -1,0 +1,8 @@
+cfr_2997.mp4: 600 frames, time unit 1/30000 s
+  count  gap (time units)
+    599 1001
+vfr.mp4: 355 frames, time unit 1/90000 s
+  count  gap (time units)
+    180 3000
+    104 6000
+     70 9000

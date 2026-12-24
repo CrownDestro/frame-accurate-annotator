@@ -7,7 +7,10 @@ COPY frontend/ .
 RUN npm run build
 
 # Stage 2: the API, which also serves the built page.
-FROM python:3.13.18-slim
+FROM python:3.13.18-slim-trixie
+# The font is for the frame numbers that make_clips.sh draws.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

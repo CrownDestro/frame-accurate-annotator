@@ -5,6 +5,9 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://annotator:annotator@db:5432/annotator
+    volumes:
+      - ./samples:/samples
+      - ./scripts:/scripts:ro
     depends_on:
       db:
         condition: service_healthy
