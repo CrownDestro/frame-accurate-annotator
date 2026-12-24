@@ -1,0 +1,5 @@
+Computer: Dell Inc. Latitude 3520
+CPU: 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz
+Memory: 15.7 GB
+Graphics: NVIDIA GeForce MX450, Intel(R) Iris(R) Xe Graphics
+System: Microsoft Windows 11 Pro 10.0.26300
