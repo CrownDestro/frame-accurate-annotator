@@ -3,8 +3,11 @@ import type { FormEvent } from "react";
 import type { VideoDetails } from "./api";
 import { useFrameSeek } from "./useFrameSeek";
 
+const PHASE_WORDS = { seeking: "seeking", playing: "playing", ready: "confirmed" };
+
 export default function Player({ video }: { video: VideoDetails }) {
-  const { videoRef, frame, seekTo, followPlayback } = useFrameSeek(video.frame_times);
+  const { videoRef, frame, requested, phase, isMismatch, seekTo, handlePlay, handlePause } =
+    useFrameSeek(video.frame_times);
   const [jumpText, setJumpText] = useState("");
   const lastFrame = video.frame_count - 1;
 
@@ -29,13 +32,20 @@ export default function Player({ video }: { video: VideoDetails }) {
         preload="auto"
         muted
         playsInline
-        onTimeUpdate={followPlayback}
+        onLoadedData={() => seekTo(0)}
+        onPlay={handlePlay}
+        onPause={handlePause}
       />
       <div className="controls">
         <button onClick={() => seekTo(frame - 1)}>← Back</button>
         <button onClick={togglePlay}>Play / pause</button>
         <button onClick={() => seekTo(frame + 1)}>Forward →</button>
-        <strong>Frame {frame}</strong> of 0 to {lastFrame}
+        <span>
+          <strong>Frame {frame}</strong> of 0 to {lastFrame}
+        </span>
+        <span className={`status ${isMismatch ? "mismatch" : phase}`}>
+          {isMismatch ? "different frame" : PHASE_WORDS[phase]}
+        </span>
         <form onSubmit={handleJump}>
           <label>
             Go to frame{" "}
@@ -50,6 +60,11 @@ export default function Player({ video }: { video: VideoDetails }) {
           <button>Go</button>
         </form>
       </div>
+      {isMismatch && (
+        <p role="alert">
+          You asked for frame {requested}, but the browser is showing frame {frame}.
+        </p>
+      )}
     </section>
   );
 }

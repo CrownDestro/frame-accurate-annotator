@@ -1,32 +1,88 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export const SEEK_METHOD = "v1: seek to n / fps, no check";
+export const SEEK_METHOD = "v2: seek to the middle of the frame, confirm with mediaTime";
+
+type Phase = "seeking" | "playing" | "ready";
+
+function findNearestFrame(frameTimes: number[], mediaTime: number) {
+  let nearest = 0;
+  frameTimes.forEach((time, index) => {
+    if (Math.abs(time - mediaTime) < Math.abs(frameTimes[nearest] - mediaTime)) nearest = index;
+  });
+  return nearest;
+}
+
+/** Finishes when the seek is over and the browser has shown a picture for it. */
+async function seekVideo(video: HTMLVideoElement, time: number) {
+  // Going to the time the video is already at shows no new picture, so waiting would never end.
+  // The picture on screen was confirmed when it first appeared.
+  if (Math.abs(video.currentTime - time) < 0.0001) return;
+
+  const seeked = new Promise((resolve) =>
+    video.addEventListener("seeked", resolve, { once: true }),
+  );
+  const pictureShown = new Promise((resolve) => video.requestVideoFrameCallback(resolve));
+  video.currentTime = time;
+  await Promise.all([seeked, pictureShown]);
+}
 
 export function useFrameSeek(frameTimes: number[]) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isSeeking = useRef(false);
+  const nextTarget = useRef<number | null>(null);
+  // The frame the browser says is on screen. A ref as well as state,
+  // because code that waits for a seek needs the newest value at once.
+  const shownFrame = useRef(0);
   const [frame, setFrame] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const [phase, setPhase] = useState<Phase>("seeking");
 
-  function averageFps() {
-    return frameTimes.length / videoRef.current!.duration;
+  // Look at every picture the browser shows, so the number can never be a guess.
+  useEffect(() => {
+    const video = videoRef.current!;
+    function onPicture(_now: number, metadata: VideoFrameCallbackMetadata) {
+      shownFrame.current = findNearestFrame(frameTimes, metadata.mediaTime);
+      setFrame(shownFrame.current);
+      handle = video.requestVideoFrameCallback(onPicture);
+    }
+    let handle = video.requestVideoFrameCallback(onPicture);
+    return () => video.cancelVideoFrameCallback(handle);
+  }, [frameTimes]);
+
+  function middleOf(n: number) {
+    const end = frameTimes[n + 1] ?? videoRef.current!.duration;
+    // The browser cannot go past the end of the video.
+    return Math.min((frameTimes[n] + end) / 2, videoRef.current!.duration);
   }
 
   async function seekTo(target: number) {
+    nextTarget.current = Math.min(Math.max(target, 0), frameTimes.length - 1);
+    // One seek at a time. The loop below picks up the newest target when it is free.
+    if (isSeeking.current) return;
+
+    isSeeking.current = true;
+    setPhase("seeking");
     const video = videoRef.current!;
-    const n = Math.min(Math.max(target, 0), frameTimes.length - 1);
-    const seeked = new Promise((resolve) =>
-      video.addEventListener("seeked", resolve, { once: true }),
-    );
-    video.currentTime = n / averageFps();
-    await seeked;
-    setFrame(n);
-    return n;
-  }
-
-  function followPlayback() {
-    if (!videoRef.current!.paused) {
-      setFrame(Math.floor(videoRef.current!.currentTime * averageFps()));
+    video.pause();
+    while (nextTarget.current !== null) {
+      const n: number = nextTarget.current;
+      nextTarget.current = null;
+      setRequested(n);
+      await seekVideo(video, middleOf(n));
     }
+    isSeeking.current = false;
+    setPhase("ready");
   }
 
-  return { videoRef, frame, seekTo, followPlayback };
+  function handlePlay() {
+    setPhase("playing");
+  }
+
+  function handlePause() {
+    // Playback can stop between two pictures, so confirm the frame again.
+    if (!isSeeking.current) seekTo(shownFrame.current);
+  }
+
+  const isMismatch = phase === "ready" && frame !== requested;
+  return { videoRef, frame, shownFrame, requested, phase, isMismatch, seekTo, handlePlay, handlePause };
 }

@@ -56,3 +56,18 @@ pre {
   white-space: pre-wrap;
   word-break: break-all;
 }
+
+/* The dot beside the frame number. Its word says the same thing without colour. */
+.status::before {
+  content: "●";
+  margin-right: 5px;
+  color: #c98500;
+}
+
+.status.ready::before {
+  color: #1d8a4a;
+}
+
+.status.mismatch::before {
+  color: #c62828;
+}

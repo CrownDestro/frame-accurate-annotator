@@ -44,14 +44,15 @@ function Checker({ clips }: { clips: VideoDetails[] }) {
   const [results, setResults] = useState<ClipResult[]>([]);
 
   async function checkClip(index: number, frames: number[]) {
-    const { videoRef, seekTo } = players[index];
+    const { videoRef, seekTo, shownFrame } = players[index];
     const video = videoRef.current!;
     await waitUntilLoaded(video);
     const jumps: Jump[] = [];
     for (const requested of frames) {
       const start = performance.now();
-      const app = await seekTo(requested);
+      await seekTo(requested);
       const ms = Math.round(performance.now() - start);
+      const app = shownFrame.current;
       jumps.push({ requested, app, picture: await readFrameNumber(video), ms });
       if (jumps.length % 20 === 0) {
         setProgress(`${clips[index].name}: ${jumps.length} of ${frames.length}`);
