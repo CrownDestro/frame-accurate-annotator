@@ -71,3 +71,111 @@ pre {
 .status.mismatch::before {
   color: #c62828;
 }
+
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .editor {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage {
+  position: relative;
+  align-self: start;
+}
+
+/* Fills the same area as the video, and both keep the picture's shape and centre it. */
+.box-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.box-layer rect {
+  fill: transparent;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.box > rect {
+  cursor: move;
+}
+
+.box .selected {
+  fill: rgb(255 255 255 / 0.15);
+  stroke-width: 3;
+}
+
+.box.failed rect {
+  stroke-dasharray: 6 4;
+}
+
+.box .handle {
+  fill: white;
+  stroke: #1c2430;
+  stroke-width: 1;
+  cursor: crosshair;
+}
+
+.box text {
+  font-size: 20px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #1c2430;
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+.new-box {
+  stroke: white;
+  stroke-dasharray: 4 3;
+}
+
+aside h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+aside .labels {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+aside form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+aside form input {
+  min-width: 0;
+}
+
+aside li {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+button {
+  padding: 5px 10px;
+  border: 1px solid #b9c0ca;
+  border-radius: 4px;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  border-color: #1c2430;
+  background: #dfe6f0;
+}
