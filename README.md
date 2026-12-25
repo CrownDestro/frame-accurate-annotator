@@ -11,9 +11,8 @@ docker compose up
 ```
 
 Open http://localhost:8000. The first run needs internet and a few minutes to build. It then converts
-three demo clips, so the page takes about
-half a minute more to appear. Upload a clip, or open a demo clip, and drag on the picture to draw a box.
-Press `?` for the keyboard shortcuts.
+three demo clips, so the page takes about half a minute more to appear. Upload a clip, or use the
+demo clip, and drag on the picture to draw a box. Press `?` for the keyboard shortcuts.
 
 ## Example API call
 
@@ -49,8 +48,15 @@ Jumping to every frame of both clips (600 and 355) also gave no misses, in Chrom
 | 2. Jump to the middle of the frame, and read the shown frame from the browser | 20 | 19 |
 | 3. Version 2, with clips re-encoded without B-frames | 20 | 20 |
 
-Version 2 missed 11 of the 355 variable-rate frames, all just before a keyframe. Its frame number
-was still right: it said 353 when 354 was asked for.
+Version 2 had two separate problems on the variable-rate clip:
+
+- **Just before a keyframe:** when every frame was tried, 11 of 355 showed the next frame instead.
+  Asking for 194 showed 195.
+- **The last frame:** the one miss in the 20 random jumps was frame 354, which showed 353. The stored
+  duration (19.900 s) was too short, because the last frame starts at 19.933 s.
+
+In both cases the page gave the number of the frame really on screen, so a box would still have been
+saved correctly. Version 3 fixed both.
 
 To repeat this, open http://localhost:8000/selfcheck. Raw output is in [`results/`](results).
 
