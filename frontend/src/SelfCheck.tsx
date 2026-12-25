@@ -74,7 +74,7 @@ function Checker({ clips }: { clips: VideoDetails[] }) {
 
   return (
     <>
-      <div className="controls">
+      <div className="row">
         <label>
           Random seed{" "}
           <input type="number" min={1} value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
@@ -163,10 +163,15 @@ export default function SelfCheck() {
   }, []);
 
   return (
-    <main className="self-check">
-      <h1>Frame accuracy self-check</h1>
-      <p>Jumps to a frame, then reads the number in the picture and compares the two.</p>
-      {clips.length === 0 ? <p>{message}</p> : <Checker clips={clips} />}
-    </main>
+    <>
+      <header className="top-bar">
+        <h1>Frame accuracy self-check</h1>
+        <a href="/">Back to the editor</a>
+      </header>
+      <main className="self-check">
+        <p>Jumps to a frame, then reads the number in the picture and compares the two.</p>
+        {clips.length === 0 ? <p>{message}</p> : <Checker clips={clips} />}
+      </main>
+    </>
   );
 }

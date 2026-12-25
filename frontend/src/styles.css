@@ -521,9 +521,20 @@ td {
   padding: 16px 24px;
 }
 
+.self-check table {
+  margin-bottom: 8px;
+  background: var(--panel);
+}
+
+.check-videos {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .check-videos video {
-  width: 48%;
-  margin: 16px 1% 0 0;
+  flex: 1;
+  min-width: 0;
 }
 
 pre {
