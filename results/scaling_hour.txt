@@ -1,0 +1,13 @@
+video 4: 108000 frames, 60.06 minutes, 2.03 GB, made in 17 s
+{"openMs":1261,"openMB":9.371648,"jumpMs":58,"jumpMB":5.046272,"laterMB":3.735552,"isRight":true}
+{"openMs":592,"openMB":8.126464,"jumpMs":66,"jumpMB":1.174776,"laterMB":7.582392,"isRight":true}
+{"openMs":487,"openMB":7.606264,"jumpMs":64,"jumpMB":6.619136,"laterMB":4.198392,"isRight":true}
+{"openMs":918,"openMB":8.716288,"jumpMs":79,"jumpMB":0.331768,"laterMB":8.450056,"isRight":true}
+{"openMs":697,"openMB":8.781824,"jumpMs":60,"jumpMB":1.052664,"laterMB":7.72916,"isRight":true}
+{"openMs":564,"openMB":8.585216,"jumpMs":74,"jumpMB":3.215352,"laterMB":5.566472,"isRight":true}
+{"openMs":595,"openMB":9.043968,"jumpMs":72,"jumpMB":2.576344,"laterMB":6.139944,"isRight":true}
+{"openMs":613,"openMB":8.388608,"jumpMs":64,"jumpMB":4.58752,"laterMB":4.194304,"isRight":true}
+{"openMs":575,"openMB":8.585216,"jumpMs":55,"jumpMB":5.505024,"laterMB":3.2768,"isRight":true}
+{"openMs":999,"openMB":9.043968,"jumpMs":60,"jumpMB":4.591608,"laterMB":4.190216,"isRight":true}
+frame 77323: median jump 64 ms, slowest 79 ms, median open 613 ms, right picture 10 of 10
+video data for open and jump: median 17.6 MB, most 18.4 MB

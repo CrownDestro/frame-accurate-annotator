@@ -1,0 +1,3 @@
+ferry_demo.mp4: 6.4 MB, 15.0 s, 25.6 MB per minute
+cfr_2997.mp4: 11.3 MB, 20.0 s, 33.8 MB per minute
+vfr.mp4: 8.0 MB, 20.0 s, 24.1 MB per minute
