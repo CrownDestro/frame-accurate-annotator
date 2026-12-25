@@ -1,0 +1,11 @@
+stored at the start: {"id":13,"frame_index":200,"label":"boat","x":600,"y":200,"w":200,"h":100,"version":1}
+Asha sent {"frame_index":200,"label":"boat","x":700,"y":200,"w":200,"h":100,"version":1}
+Asha got 200 {"id":13,"frame_index":200,"label":"boat","x":700.0,"y":200.0,"w":200.0,"h":100.0,"version":2}
+Asha sees x=700, message: none
+(before Ravi saves)
+Ravi sees x=600, message: none
+Ravi sent {"frame_index":200,"label":"boat","x":300,"y":200,"w":200,"h":100,"version":1}
+Ravi got 409 {"detail":"Someone else changed this box first. Their version is in 'current'.","current":{"id":13,"frame_index":200,"label":"boat","x":700.0,"y":200.0,"w":200.0,"h":100.0,"version":2}}
+Ravi sees x=700, message: Someone else changed this box first, so their version is shown now. 
+Asha sees x=700, message: none
+stored at the end: {"id":13,"frame_index":200,"label":"boat","x":700,"y":200,"w":200,"h":100,"version":2}
