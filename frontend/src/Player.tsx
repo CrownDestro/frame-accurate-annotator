@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties } from "react";
 import type { Rect, VideoDetails } from "./api";
 import { frameInAddress, writeAddress } from "./address";
 import BoxLayer from "./BoxLayer";
 import BoxList from "./BoxList";
+import Controls from "./Controls";
+import LabelList from "./LabelList";
 import { ShortcutHelp, useShortcuts } from "./Shortcuts";
 import { useBoxes } from "./useBoxes";
 import { useFrameSeek } from "./useFrameSeek";
 
 const PHASE_WORDS = { seeking: "seeking", playing: "playing", ready: "confirmed" };
 const FIRST_LABELS = ["boat", "vehicle"];
-const COLOURS = ["#ffb000", "#00c2ff", "#ff5fa2", "#7ee081", "#c79bff", "#ff7a45"];
+const COLOURS = ["#ffb000", "#00a3d9", "#e0468a", "#3f9e4d", "#8b5cf6", "#e8612c"];
 
 export default function Player({ video }: { video: VideoDetails }) {
   const { videoRef, frame, requested, phase, isMismatch, seekTo, handlePlay, handlePause } =
@@ -19,7 +21,6 @@ export default function Player({ video }: { video: VideoDetails }) {
     useBoxes(video.id);
   const jumpInput = useRef<HTMLInputElement>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
-  const [jumpText, setJumpText] = useState("");
   const [addedLabels, setAddedLabels] = useState<string[]>([]);
   const [newBoxLabel, setNewBoxLabel] = useState(FIRST_LABELS[0]);
   const [selectedKey, setSelectedKey] = useState<number | null>(null);
@@ -39,13 +40,6 @@ export default function Player({ video }: { video: VideoDetails }) {
     const timer = setTimeout(() => writeAddress(video.id, frame), 200);
     return () => clearTimeout(timer);
   }, [phase, video.id, frame]);
-
-  function handleJump(event: FormEvent) {
-    event.preventDefault();
-    if (jumpText !== "") seekTo(Number(jumpText));
-    // Leave the number field, so that the arrow keys change the frame again.
-    jumpInput.current!.blur();
-  }
 
   function togglePlay() {
     const element = videoRef.current!;
@@ -118,8 +112,24 @@ export default function Player({ video }: { video: VideoDetails }) {
   });
 
   return (
-    <main className="editor">
-      <section className="panel work">
+    <main className="editor" style={{ "--ratio": video.width / video.height } as CSSProperties}>
+      <section className="work">
+        <div className="readout">
+          <span className="word">Frame</span>
+          <strong>{frame}</strong>
+          <span className="last">/ {lastFrame}</span>
+          <span className={`status ${isMismatch ? "mismatch" : phase}`}>
+            {isMismatch ? "different frame" : PHASE_WORDS[phase]}
+          </span>
+          {notice.frame === frame && (
+            <span className="notice" role="status">
+              {notice.text}
+            </span>
+          )}
+          <span data-testid="save-state" className={hasUnsaved ? "saved unsaved" : "saved"}>
+            {hasUnsaved ? "Not all changes are saved" : "All changes saved"}
+          </span>
+        </div>
         <div className="stage">
           <video
             ref={videoRef}
@@ -148,43 +158,19 @@ export default function Player({ video }: { video: VideoDetails }) {
             />
           )}
         </div>
-        <div className="controls">
-          <button onClick={() => seekTo(frame - 1)}>← Back</button>
-          <button className="play" onClick={togglePlay}>
-            {phase === "playing" ? "Pause" : "Play"}
-          </button>
-          <button onClick={() => seekTo(frame + 1)}>Forward →</button>
-          <span className="frame-number">
-            <strong>Frame {frame}</strong> of 0 to {lastFrame}
-          </span>
-          <span className={`status ${isMismatch ? "mismatch" : phase}`}>
-            {isMismatch ? "different frame" : PHASE_WORDS[phase]}
-          </span>
-          <form onSubmit={handleJump}>
-            <label>
-              Go to frame{" "}
-              <input
-                ref={jumpInput}
-                type="number"
-                min={0}
-                max={lastFrame}
-                value={jumpText}
-                onChange={(event) => setJumpText(event.target.value)}
-              />
-            </label>
-            <button>Go</button>
-          </form>
-          <span data-testid="save-state" className={hasUnsaved ? "unsaved" : "hint"}>
-            {hasUnsaved ? "Not all changes are saved" : "All changes saved"}
-          </span>
-        </div>
-        <div className="controls quiet">
-          <button onClick={copyPrevious}>Copy previous (C)</button>
-          <button onClick={undoLast}>Undo (Ctrl + Z)</button>
-          <button onClick={() => helpDialog.current!.showModal()}>Shortcuts (?)</button>
-          <a href={`/videos/${video.id}/export`}>Download COCO</a>
-          {notice.frame === frame && <span role="status">{notice.text}</span>}
-        </div>
+        <Controls
+          frame={frame}
+          lastFrame={lastFrame}
+          isPlaying={phase === "playing"}
+          jumpInput={jumpInput}
+          onSeek={seekTo}
+          onTogglePlay={togglePlay}
+          onCopyPrevious={copyPrevious}
+          onUndo={undoLast}
+          onOpenHelp={() => helpDialog.current!.showModal()}
+        />
+      </section>
+      <aside>
         {error && (
           <p role="alert">
             {error} {boxes.some((box) => box.state === "failed") && <button onClick={retry}>Retry</button>}
@@ -195,19 +181,23 @@ export default function Player({ video }: { video: VideoDetails }) {
             You asked for frame {requested}, but the browser is showing frame {frame}.
           </p>
         )}
-      </section>
-      <BoxList
-        labels={labels}
-        currentLabel={selected?.label ?? newBoxLabel}
-        boxes={frameBoxes}
-        selectedKey={selected?.key ?? null}
-        isLocked={isLocked}
-        colourOf={colourOf}
-        onChooseLabel={chooseLabel}
-        onAddLabel={addLabel}
-        onSelect={setSelectedKey}
-        onDelete={removeBox}
-      />
+        <LabelList
+          labels={labels}
+          currentLabel={selected?.label ?? newBoxLabel}
+          colourOf={colourOf}
+          onChoose={chooseLabel}
+          onAdd={addLabel}
+        />
+        <hr />
+        <BoxList
+          boxes={frameBoxes}
+          selectedKey={selected?.key ?? null}
+          isLocked={isLocked}
+          colourOf={colourOf}
+          onSelect={setSelectedKey}
+          onDelete={removeBox}
+        />
+      </aside>
       <ShortcutHelp ref={helpDialog} />
     </main>
   );

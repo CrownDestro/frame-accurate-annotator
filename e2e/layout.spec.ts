@@ -54,11 +54,14 @@ test("a reload returns to the same video and frame", async ({ page }) => {
   await page.getByLabel("Video", { exact: true }).selectOption(id);
   await expect(page).toHaveURL(`/?video=${id}&frame=0`);
 
-  // More steps than Chrome allows address changes in this time.
-  for (let i = 0; i < 260; i++) await page.keyboard.press("ArrowRight");
+  // Like holding the key down: about 30 frames a second, more than Chrome allows address changes.
+  for (let i = 0; i < 260; i++) {
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(30);
+  }
   await expect(page.locator(".status")).toHaveText("confirmed");
-  const frame = Number((await page.locator(".controls strong").textContent())!.replace("Frame ", ""));
-  expect(frame).toBeGreaterThan(20);
+  const frame = Number(await page.locator(".readout strong").textContent());
+  expect(frame).toBeGreaterThan(200);
   await expect(page).toHaveURL(`/?video=${id}&frame=${frame}`);
 
   await page.reload();
@@ -100,14 +103,14 @@ test("shortcuts open in a dialog that Esc closes", async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
-// The last size is about what a browser window leaves on a 1366 x 768 screen.
-for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650]]) {
+// The last two are about what a browser window leaves on the first two screens.
+for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650], [1920, 960]]) {
   test(`everything fits without scrolling at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expectFrame(page, 0);
 
-    const parts = [".top-bar", ".box-layer", ".controls >> nth=0", ".controls >> nth=1", "aside"];
+    const parts = [".top-bar", ".readout", ".stage", ".row", "aside"];
     let bottomOfPart = 0;
     for (const part of parts) {
       const area = (await page.locator(part).boundingBox())!;
@@ -125,9 +128,17 @@ for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650]]) {
     expect(scrolls).toEqual([false, false]);
 
     // Every control is on the same line: one row under the video.
-    const tops = await page.locator(".controls >> nth=0").locator("button").evaluateAll((buttons) =>
-      buttons.map((button) => Math.round(button.getBoundingClientRect().top)),
+    const middles = await page.locator(".row button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { top, height } = button.getBoundingClientRect();
+        return top + height / 2;
+      }),
     );
-    expect(new Set(tops).size).toBe(1);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(2);
+
+    // No black bars: the stage has the shape of the clip, and the box layer covers exactly the picture.
+    const picture = (await page.locator("video").boundingBox())!;
+    expect(Math.abs(picture.width / picture.height - 1280 / 720)).toBeLessThan(0.01);
+    expect(await page.locator(".box-layer").boundingBox()).toEqual(picture);
   });
 }

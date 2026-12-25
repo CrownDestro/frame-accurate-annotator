@@ -122,7 +122,7 @@ test("letters typed in a text field are not shortcuts", async ({ page }) => {
   await page.getByLabel("New label").pressSequentially("cargo 2");
   await expect(page.getByLabel("New label")).toHaveValue("cargo 2");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "cargo 2" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^\d+ cargo 2$/ })).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expectFrame(page, 101);
 });

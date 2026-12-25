@@ -13,7 +13,7 @@ export default function VideoPicker({ videos, currentId, onPick }: Props) {
     const isRepeated = videos.filter((other) => other.name === video.name).length > 1;
     return (
       <option key={video.id} value={video.id}>
-        {video.name} {isRepeated && `#${video.id} `}· {video.frame_count} frames
+        {video.name} {isRepeated && `#${video.id} `}({video.frame_count} frames)
       </option>
     );
   }

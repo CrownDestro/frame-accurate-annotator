@@ -50,7 +50,7 @@ export function useEmptyFrames(first: number, last: number) {
 }
 
 export async function expectFrame(page: Page, frame: number) {
-  await expect(page.locator(".controls strong")).toHaveText(`Frame ${frame}`);
+  await expect(page.locator(".readout strong")).toHaveText(String(frame));
   await expect(page.locator(".status")).toHaveText("confirmed");
 }
 

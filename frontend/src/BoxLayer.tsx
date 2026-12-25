@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { Rect } from "./api";
 import type { Box } from "./useBoxes";
 
@@ -52,7 +52,9 @@ export default function BoxLayer(props: Props) {
   const { width, height, boxes, selectedKey, colourOf, onSelect, onDraw, onChange } = props;
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const handleSize = width / 80;
+  // Handles and labels are sized for a 720-pixel-high picture, so they look the same on every clip.
+  const unit = height / 720;
+  const handleSize = 14 * unit;
 
   // Screen position to whole video pixels, kept inside the picture.
   function videoPoint(event: PointerEvent): Point {
@@ -136,9 +138,13 @@ export default function BoxLayer(props: Props) {
               stroke={colour}
               onPointerDown={(event) => startMoving(event, box)}
             />
-            <text x={rect.x} y={rect.y > 30 ? rect.y - 6 : rect.y + 24} fill={colour}>
-              {box.label}
-            </text>
+            {/* HTML inside the SVG, because an SVG background cannot fit itself to its text.
+                The label goes inside the box when there is no room above it. */}
+            <foreignObject x={rect.x} y={rect.y + (rect.y > 32 * unit ? -32 : 6) * unit} width={1} height={1}>
+              <span className="tag" style={{ "--c": colour, fontSize: 18 * unit } as CSSProperties}>
+                {box.label}
+              </span>
+            </foreignObject>
             {isSelected &&
               cornersOf(rect).map(({ corner, opposite }, index) => (
                 <rect

@@ -58,20 +58,25 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <>
       <header className="top-bar">
         <h1>Frame-accurate annotator</h1>
         <VideoPicker videos={videos} currentId={current?.id} onPick={openVideo} />
+        <p role="status">{message}</p>
+        <a href="/selfcheck">Self-check</a>
+        {current && (
+          <a className="button" href={`/videos/${current.id}/export`}>
+            Download COCO
+          </a>
+        )}
         {/* The browser's own file button cannot be renamed, so it is hidden inside this label. */}
-        <label className="upload">
+        <label className="button primary">
           Upload clip
           <input type="file" accept="video/*,.mkv,.mov" disabled={isUploading} onChange={handleFile} />
         </label>
-        <a href="/selfcheck">Self-check</a>
-        <p role="status">{message}</p>
       </header>
       {/* The key makes a fresh player for each video. */}
       {current && <Player key={current.id} video={current} />}
-    </div>
+    </>
   );
 }

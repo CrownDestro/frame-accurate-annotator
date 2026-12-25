@@ -1,183 +1,280 @@
 :root {
-  --text: #1c2430;
-  --quiet-text: #56606e;
-  --line: #c9ced6;
-  --accent: #1a5fd0;
+  --bg: #f3f6fa;
+  --panel: #fff;
+  --line: #d9e2ec;
+  --ink: #132238;
+  --muted: #55657a;
+  --accent: #0e7490;
+  --accent-soft: #e2f3f7;
+  --ok: #15803d;
+  --ok-soft: #e6f4ea;
+  --warn: #b45309;
+  --warn-soft: #fdf1e3;
+  --bad: #b91c1c;
+  --bad-soft: #fdecec;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  font-size: 15px;
-  color: var(--text);
-  background: #f1f2f4;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
 }
 
-a {
-  color: var(--accent);
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--accent);
 }
 
 :focus-visible,
-.upload:has(:focus-visible) {
+.button:has(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* The editor is exactly as tall as the window. The picture takes the space that is left. */
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
+a {
+  color: var(--accent);
+  text-decoration: none;
 }
 
-.top-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--line);
-  background: white;
-}
-
-.top-bar h1,
-.top-bar p {
-  margin: 0;
-}
-
-.top-bar h1 {
-  font-size: 16px;
-}
-
-.top-bar select {
-  max-width: 360px;
-}
-
-/* Hidden from view but not from the keyboard or a screen reader. */
-.upload input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.editor {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) 256px;
-  gap: 16px;
-  min-height: 0;
-  padding: 16px;
-}
-
-.panel {
-  padding: 8px;
-  border: 1px solid var(--line);
-  background: white;
-}
-
-.work {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-
-.stage {
-  position: relative;
-  flex: 1;
-  min-height: 160px;
-}
-
-.picture {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: black;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.controls input {
-  width: 72px;
-}
-
-.play {
-  width: 72px;
-}
-
-/* Digits of equal width, so the row does not move while the number changes. */
-.frame-number {
-  margin-left: 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.frame-number strong {
-  font-size: 24px;
-}
-
-.status {
-  min-width: 96px;
-}
-
-.controls form {
-  display: flex;
-  gap: 8px;
-}
-
-[data-testid="save-state"] {
-  margin-left: auto;
-}
-
-.unsaved {
+h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 600;
 }
 
-.hint,
-.quiet {
-  font-size: 14px;
-  color: var(--quiet-text);
+kbd {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted);
+  font: 11px var(--mono);
 }
 
-.quiet button {
-  border-color: transparent;
-  color: inherit;
+svg.i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.quiet a {
-  padding: 4px 8px;
+/* Top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
 }
 
-.work > p {
+.top-bar h1 {
   margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
-/* The dot beside the frame number. Its word says the same thing without colour. */
+.top-bar select {
+  width: 260px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* Always there, even when empty, so it pushes the links to the right. */
+.top-bar p {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+}
+
+.top-bar a {
+  white-space: nowrap;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+/* Hidden from view but not from the keyboard or a screen reader. */
+.primary input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Page */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 24px;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  /* 214px is everything on the page that is not the picture. --ratio is video width / height. */
+  --picture-width: min(100%, calc((100dvh - 214px) * var(--ratio)));
+}
+
+/* As wide as the picture, but never too narrow for the controls under a portrait clip. */
+.work {
+  width: max(var(--picture-width), min(100%, 760px));
+  margin: 0 auto;
+}
+
+/* Frame readout, above the picture so it never hides any of it */
+.readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 40px;
+  white-space: nowrap;
+}
+
+.readout .word,
+.readout .notice,
+.readout .saved {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.readout strong {
+  font: 600 28px/1 var(--mono);
+  color: var(--accent);
+}
+
+.readout .last {
+  font: 14px var(--mono);
+  color: var(--muted);
+}
+
+.readout .saved {
+  margin-left: auto;
+}
+
+.readout .unsaved {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* The word always says the same as the colour. The fixed width keeps the line still. */
+.status {
+  min-width: 90px;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  text-align: center;
+}
+
 .status::before {
   content: "●";
   margin-right: 5px;
-  color: #c98500;
+  font-size: 9px;
+  vertical-align: 1px;
 }
 
-.status.ready::before {
-  color: #1d8a4a;
+.status.ready {
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 
-.status.mismatch::before {
-  color: #c62828;
+.status.seeking {
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 
-/* Fills the same area as the video, and both keep the picture's shape and centre it. */
+.status.playing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status.mismatch {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* The stage has the shape of the video, so there are no black bars
+   and the box layer covers exactly the picture. */
+.stage {
+  position: relative;
+  width: var(--picture-width);
+  aspect-ratio: var(--ratio);
+  margin: 0 auto;
+  background: #0b1522;
+}
+
+.picture,
 .box-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* The shape is already right. This only stops rounding from leaving a 1-pixel line at the edge. */
+.picture {
+  object-fit: fill;
+}
+
+/* Viewfinder corners, drawn just outside the picture */
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+.stage::before {
+  clip-path: polygon(0 0, 22px 0, 22px 22px, 0 22px, 0 100%, 22px 100%, 22px calc(100% - 22px), 0 calc(100% - 22px));
+}
+
+.stage::after {
+  clip-path: polygon(100% 0, calc(100% - 22px) 0, calc(100% - 22px) 22px, 100% 22px, 100% 100%, calc(100% - 22px) 100%, calc(100% - 22px) calc(100% - 22px), 100% calc(100% - 22px));
+}
+
+/* Boxes */
+.box-layer {
   cursor: crosshair;
   touch-action: none;
 }
@@ -193,8 +290,7 @@ a {
 }
 
 .box .selected {
-  fill: rgb(255 255 255 / 0.15);
-  stroke-width: 3;
+  fill: rgb(255 255 255 / 0.12);
 }
 
 .box.failed rect {
@@ -203,18 +299,24 @@ a {
 
 .box .handle {
   fill: white;
-  stroke: #1c2430;
+  stroke: var(--ink);
   stroke-width: 1;
   cursor: crosshair;
 }
 
-.box text {
-  font-size: 20px;
-  font-weight: 600;
-  paint-order: stroke;
-  stroke: #1c2430;
-  stroke-width: 4px;
+.box foreignObject {
+  overflow: visible;
   pointer-events: none;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 0.55em;
+  border-radius: 0.28em;
+  background: var(--c);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .new-box {
@@ -222,86 +324,179 @@ a {
   stroke-dasharray: 4 3;
 }
 
+/* Controls */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.transport {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.transport button {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The group cuts off anything outside it, so the focus line goes inside. */
+.transport button:focus-visible {
+  outline-offset: -3px;
+}
+
+.transport button:hover {
+  background: var(--accent-soft);
+}
+
+.transport button + button {
+  border-left: 1px solid var(--line);
+}
+
+.transport .play {
+  width: 52px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.row input[type="number"] {
+  width: 76px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-family: var(--mono);
+}
+
+.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.gap {
+  margin-left: auto;
+}
+
+form {
+  display: flex;
+  gap: 6px;
+}
+
+/* Side panel */
 aside {
-  overflow-y: auto;
+  align-self: start;
+  max-height: calc(100dvh - 88px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
 }
 
-aside h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-}
-
-aside .labels {
+aside ul {
   margin: 0 0 8px;
   padding: 0;
   list-style: none;
 }
 
-aside form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-aside form input {
-  min-width: 0;
-}
-
 aside li {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
 }
 
-aside .hint {
-  margin: 8px 0 0;
+.item {
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
 }
 
-button,
-input,
-select,
-.upload {
-  box-sizing: border-box;
-  padding: 4px 8px;
-  border: 1px solid #8791a0;
-  border-radius: 4px;
-  background: white;
-  color: inherit;
-  font: inherit;
+.item span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-button,
-select,
-.upload {
-  cursor: pointer;
-}
-
-button:hover,
-.upload:hover {
+.item[aria-pressed="true"] {
   border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
-button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: #e6eefb;
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--c);
 }
 
-kbd {
-  padding: 0 4px;
+.icon {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon svg.i {
+  width: 16px;
+  height: 16px;
+}
+
+.icon:hover {
+  color: var(--accent);
+}
+
+aside input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  font: inherit;
-  font-size: 12px;
+  border-radius: 8px;
+  background: var(--bg);
 }
 
+hr {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+aside [role="alert"] {
+  margin: 0 0 16px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* Shortcut list and result table */
 dialog {
   border: 1px solid var(--line);
+  border-radius: 12px;
   color: inherit;
-}
-
-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
 }
 
 dialog form {
@@ -319,16 +514,11 @@ td {
   text-align: left;
 }
 
-/* The self-check page. */
+/* Self-check page */
 .self-check {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px;
-}
-
-.self-check h1 {
-  margin: 0;
-  font-size: 24px;
+  padding: 16px 24px;
 }
 
 .check-videos video {
@@ -342,17 +532,19 @@ pre {
 }
 
 /* A narrow window puts the side panel below, and the page scrolls. */
-@media (max-width: 760px) {
-  .app {
-    height: auto;
+@media (max-width: 900px) {
+  .top-bar {
+    flex-wrap: wrap;
+    padding: 10px 24px;
   }
 
   .editor {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .stage {
-    flex: none;
-    height: 50vh;
+  .row,
+  .readout {
+    flex-wrap: wrap;
+    height: auto;
   }
 }

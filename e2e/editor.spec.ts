@@ -17,7 +17,7 @@ test("draw, move, resize, label and delete are saved", async ({ page, request })
   expectNear(box, [650, 300, 200, 100]);
 
   await drag(page, [850, 400], [900, 500]);
-  await page.getByRole("button", { name: "vehicle" }).click();
+  await page.getByRole("button", { name: "2 vehicle", exact: true }).click();
   await waitUntilSaved(page);
   [box] = await storedBoxes(request, FRAME);
   expectNear(box, [650, 300, 250, 200]);
