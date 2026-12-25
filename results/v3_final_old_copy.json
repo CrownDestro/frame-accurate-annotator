@@ -1,0 +1,30 @@
+[
+ {
+  "requested": 239,
+  "number": 240,
+  "picture": 240,
+  "status": "different frame",
+  "warning": "You asked for frame 239, but the browser is showing frame 240."
+ },
+ {
+  "requested": 250,
+  "number": 250,
+  "picture": 250,
+  "status": "confirmed",
+  "warning": null
+ },
+ {
+  "requested": 354,
+  "number": 353,
+  "picture": 353,
+  "status": "different frame",
+  "warning": "You asked for frame 354, but the browser is showing frame 353."
+ },
+ {
+  "requested": 239,
+  "number": 240,
+  "picture": 240,
+  "status": "different frame",
+  "warning": "You asked for frame 239, but the browser is showing frame 240."
+ }
+]

@@ -1,0 +1,27 @@
+{
+ "requested": 239,
+ "waitedMs": 236,
+ "moments": [
+  {
+   "ms": 796,
+   "number": 230,
+   "picture": -1,
+   "status": "seeking",
+   "canDraw": false
+  },
+  {
+   "ms": 837,
+   "number": 240,
+   "picture": 240,
+   "status": "seeking",
+   "canDraw": false
+  },
+  {
+   "ms": 1032,
+   "number": 240,
+   "picture": 240,
+   "status": "different frame",
+   "canDraw": true
+  }
+ ]
+}
