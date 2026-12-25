@@ -1,0 +1,48 @@
+import { expect, test } from "@playwright/test";
+import { expectFrame } from "./helpers";
+
+const picker = "select";
+
+test("the ferry demo opens first and clips are grouped", async ({ page, request }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  await expect(page.locator(`${picker} option:checked`)).toContainText("ferry_demo.mp4");
+
+  const videos: { id: number; name: string; frame_count: number }[] = await (await request.get("/videos")).json();
+  for (const { id, name, frame_count } of videos) {
+    const isTestClip = ["cfr_2997.mp4", "vfr.mp4"].includes(name);
+    const group = page.locator(`optgroup[label="${isTestClip ? "Accuracy test clips" : "Videos"}"]`);
+    const option = group.locator(`option[value="${id}"]`);
+    await expect(option).toContainText(`${frame_count} frames`);
+    const isRepeated = videos.filter((video) => video.name === name).length > 1;
+    if (isRepeated) await expect(option).toContainText(`#${id}`);
+    else await expect(option).not.toContainText("#");
+  }
+});
+
+test("arrow keys change the frame after a clip is picked", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  await page.keyboard.press("ArrowRight");
+  await expectFrame(page, 1);
+  const clip = page.locator('optgroup[label="Accuracy test clips"] option').first();
+  await page.locator(picker).selectOption((await clip.getAttribute("value"))!);
+  await expectFrame(page, 0);
+  await page.keyboard.press("ArrowRight");
+  await expectFrame(page, 1);
+});
+
+test("a new upload opens by itself", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  const clip = page.locator('optgroup[label="Accuracy test clips"] option').first();
+  const id = Number(await clip.getAttribute("value"));
+
+  // Answers with a clip that is already there, so the test leaves no new video behind.
+  await page.route("**/videos", (route) =>
+    route.request().method() === "POST" ? route.fulfill({ json: { id, frame_count: 1 } }) : route.continue(),
+  );
+  await page.locator('input[type="file"]').setInputFiles("../samples/cfr_2997.mp4");
+  await expect(page.locator("video")).toHaveAttribute("src", `/videos/${id}/file`);
+  await expect(page.locator(picker)).toHaveValue(String(id));
+});

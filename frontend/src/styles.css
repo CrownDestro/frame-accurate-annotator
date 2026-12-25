@@ -21,6 +21,33 @@ h2 {
   font-size: 17px;
 }
 
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #c9ced6;
+  background: white;
+}
+
+.top-bar h1,
+.top-bar p {
+  margin: 0;
+}
+
+.top-bar h1 {
+  font-size: 16px;
+}
+
+/* Hidden from view but not from the keyboard or a screen reader. */
+.upload input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
 .picture {
   display: block;
   width: 100%;
@@ -166,7 +193,8 @@ aside li {
   margin-bottom: 4px;
 }
 
-button {
+button,
+.upload {
   padding: 5px 10px;
   border: 1px solid #b9c0ca;
   border-radius: 4px;

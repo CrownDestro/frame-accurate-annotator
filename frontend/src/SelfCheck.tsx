@@ -3,8 +3,8 @@ import { getVideo, listVideos } from "./api";
 import type { VideoDetails } from "./api";
 import { readFrameNumber } from "./readFrameNumber";
 import { SEEK_METHOD, useFrameSeek } from "./useFrameSeek";
+import { TEST_CLIPS } from "./VideoPicker";
 
-const CLIP_NAMES = ["cfr_2997.mp4", "vfr.mp4"];
 const JUMPS = 20;
 
 // requested: the frame we asked for. app: the number the app shows and would save.
@@ -150,9 +150,9 @@ export default function SelfCheck() {
   async function loadClips() {
     const videos = await listVideos();
     // The newest upload of each test clip.
-    const chosen = CLIP_NAMES.map((name) => videos.findLast((video) => video.name === name));
+    const chosen = TEST_CLIPS.map((name) => videos.findLast((video) => video.name === name));
     if (chosen.some((video) => !video)) {
-      setMessage(`Upload ${CLIP_NAMES.join(" and ")} from the samples folder first.`);
+      setMessage(`Upload ${TEST_CLIPS.join(" and ")} from the samples folder first.`);
       return;
     }
     setClips(await Promise.all(chosen.map((video) => getVideo(video!.id))));

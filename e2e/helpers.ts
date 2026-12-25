@@ -11,6 +11,7 @@ export type Box = {
   h: number;
 };
 
+let videoId = 0;
 let boxesUrl = "";
 
 /** The boxes address of the newest vfr.mp4. */
@@ -35,7 +36,8 @@ export function useEmptyFrames(first: number, last: number) {
   test.beforeEach(async ({ page, request }) => {
     wasEmpty = false;
     const videos: { id: number; name: string }[] = await (await request.get("/videos")).json();
-    boxesUrl = `/videos/${videos.findLast((video) => video.name === "vfr.mp4")!.id}/boxes`;
+    videoId = videos.findLast((video) => video.name === "vfr.mp4")!.id;
+    boxesUrl = `/videos/${videoId}/boxes`;
     expect(await boxesInRange(request), `frames ${first} to ${last} must be empty`).toEqual([]);
     wasEmpty = true;
     await openFrame(page, first);
@@ -54,7 +56,9 @@ export async function expectFrame(page: Page, frame: number) {
 
 export async function openFrame(page: Page, frame: number) {
   await page.goto("/");
-  await page.getByRole("button", { name: "vfr.mp4" }).last().click();
+  await page.getByLabel("Video", { exact: true }).selectOption(String(videoId));
+  // Wait for the new player, because the video that was open before is confirmed too.
+  await expect(page.locator("video")).toHaveAttribute("src", `/videos/${videoId}/file`);
   await expect(page.locator(".status")).toHaveText("confirmed");
   await page.getByLabel("Go to frame").fill(String(frame));
   await page.getByRole("button", { name: "Go", exact: true }).click();

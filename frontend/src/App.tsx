@@ -3,6 +3,9 @@ import type { ChangeEvent } from "react";
 import { getVideo, listVideos, uploadVideo } from "./api";
 import type { VideoDetails, VideoSummary } from "./api";
 import Player from "./Player";
+import VideoPicker from "./VideoPicker";
+
+const FIRST_VIDEO = "ferry_demo.mp4";
 
 export default function App() {
   const [videos, setVideos] = useState<VideoSummary[]>([]);
@@ -10,13 +13,29 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    listVideos().then(setVideos, (error: Error) => setMessage(error.message));
-  }, []);
-
-  function openVideo(id: number) {
-    getVideo(id).then(setCurrent, (error: Error) => setMessage(error.message));
+  async function openVideo(id: number) {
+    try {
+      setCurrent(await getVideo(id));
+      setMessage("");
+    } catch (error) {
+      setMessage((error as Error).message);
+    }
   }
+
+  async function openFirstVideo() {
+    try {
+      const found = await listVideos();
+      setVideos(found);
+      const first = found.find((video) => video.name === FIRST_VIDEO);
+      if (first) await openVideo(first.id);
+    } catch (error) {
+      setMessage((error as Error).message);
+    }
+  }
+
+  useEffect(() => {
+    openFirstVideo();
+  }, []);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -26,9 +45,9 @@ export default function App() {
     setIsUploading(true);
     setMessage(`Uploading and converting ${file.name}…`);
     try {
-      const { frame_count } = await uploadVideo(file);
-      setMessage(`${file.name} is ready: ${frame_count} frames.`);
+      const { id } = await uploadVideo(file);
       setVideos(await listVideos());
+      await openVideo(id);
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -38,28 +57,20 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>Frame-accurate annotator</h1>
-      <label>
-        Upload a clip{" "}
-        <input type="file" accept="video/*,.mkv,.mov" disabled={isUploading} onChange={handleFile} />
-      </label>
-      <p role="status">{message}</p>
-      <h2>Videos</h2>
-      {videos.length === 0 && <p>No videos yet.</p>}
-      <ul>
-        {videos.map((video) => (
-          <li key={video.id}>
-            <button onClick={() => openVideo(video.id)}>{video.name}</button> · {video.frame_count}{" "}
-            frames · {video.width}×{video.height}
-          </li>
-        ))}
-      </ul>
+    <div className="app">
+      <header className="top-bar">
+        <h1>Frame-accurate annotator</h1>
+        <VideoPicker videos={videos} currentId={current?.id} onPick={openVideo} />
+        {/* The browser's own file button cannot be renamed, so it is hidden inside this label. */}
+        <label className="upload">
+          Upload clip
+          <input type="file" accept="video/*,.mkv,.mov" disabled={isUploading} onChange={handleFile} />
+        </label>
+        <a href="/selfcheck">Self-check</a>
+        <p role="status">{message}</p>
+      </header>
       {/* The key makes a fresh player for each video. */}
       {current && <Player key={current.id} video={current} />}
-      <p>
-        <a href="/selfcheck">Frame accuracy self-check</a>
-      </p>
-    </main>
+    </div>
   );
 }

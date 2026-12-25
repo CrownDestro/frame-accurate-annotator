@@ -65,7 +65,8 @@ export function useShortcuts(actions: Actions) {
   // No dependency list: the listener is replaced on every render, so it always has fresh values.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.target instanceof HTMLInputElement) return;
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return;
       // Stops the browser's own action, such as Alt + ← leaving the page.
       if (handleKey(event, actions)) event.preventDefault();
     }

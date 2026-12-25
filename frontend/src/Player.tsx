@@ -111,7 +111,6 @@ export default function Player({ video }: { video: VideoDetails }) {
 
   return (
     <section>
-      <h2>{video.name}</h2>
       <div className="editor">
         <div className="stage">
           <video
