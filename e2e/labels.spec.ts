@@ -18,6 +18,8 @@ async function addLabel(page: Page, name: string) {
 test("a new label goes to the bottom and stays there", async ({ page, request }) => {
   const box = { frame_index: FIRST, label: "saved earlier", x: 10, y: 10, w: 50, h: 50 };
   await request.post(testUrl(), { data: box });
+  // The address is written just after the frame is confirmed, and the reload depends on it.
+  await expect(page).toHaveURL(/frame=100$/);
   await page.reload();
   await expect(page.locator(".labels")).toContainText("saved earlier");
   const before = await shownLabels(page);
