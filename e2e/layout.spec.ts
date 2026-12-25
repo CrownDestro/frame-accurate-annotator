@@ -78,3 +78,24 @@ test("a wrong address shows a message or the nearest frame", async ({ page }) =>
   await page.goto(`/?video=${id}&frame=abc`);
   await expectFrame(page, 0);
 });
+
+test("shortcuts open in a dialog that Esc closes", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await page.keyboard.press("?");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Shift + drag");
+
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // The arrow did nothing while the dialog was open, and works again now.
+  await page.keyboard.press("ArrowRight");
+  await expectFrame(page, 1);
+
+  await page.getByRole("button", { name: "Shortcuts" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+});

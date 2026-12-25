@@ -18,12 +18,12 @@ export default function Player({ video }: { video: VideoDetails }) {
   const { boxes, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, undo, retry } =
     useBoxes(video.id);
   const jumpInput = useRef<HTMLInputElement>(null);
+  const helpDialog = useRef<HTMLDialogElement>(null);
   const [jumpText, setJumpText] = useState("");
   const [addedLabels, setAddedLabels] = useState<string[]>([]);
   const [newBoxLabel, setNewBoxLabel] = useState(FIRST_LABELS[0]);
   const [selectedKey, setSelectedKey] = useState<number | null>(null);
   const [notice, setNotice] = useState({ frame: 0, text: "" });
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const lastFrame = video.frame_count - 1;
   const isLocked = phase !== "ready" || !isLoaded;
@@ -114,7 +114,7 @@ export default function Player({ video }: { video: VideoDetails }) {
     nudge,
     deleteSelected: () => selected && removeBox(selected.key),
     undo: undoLast,
-    toggleHelp: () => setIsHelpOpen(!isHelpOpen),
+    openHelp: () => helpDialog.current!.showModal(),
   });
 
   return (
@@ -190,13 +190,11 @@ export default function Player({ video }: { video: VideoDetails }) {
       <div className="controls">
         <button onClick={copyPrevious}>Copy previous (C)</button>
         <button onClick={undoLast}>Undo (Ctrl + Z)</button>
-        <button aria-expanded={isHelpOpen} onClick={() => setIsHelpOpen(!isHelpOpen)}>
-          Shortcuts (?)
-        </button>
+        <button onClick={() => helpDialog.current!.showModal()}>Shortcuts (?)</button>
         <a href={`/videos/${video.id}/export`}>Download COCO</a>
         {notice.frame === frame && <span role="status">{notice.text}</span>}
       </div>
-      {isHelpOpen && <ShortcutHelp />}
+      <ShortcutHelp ref={helpDialog} />
       {error && (
         <p role="alert">
           {error} {boxes.some((box) => box.state === "failed") && <button onClick={retry}>Retry</button>}

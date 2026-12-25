@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { RefObject } from "react";
 
 const HELP = [
   ["← →", "One frame back or forward"],
@@ -12,7 +13,7 @@ const HELP = [
   ["Alt + arrows", "Move the selected box by 1 pixel"],
   ["Delete", "Delete the selected box"],
   ["Ctrl + Z", "Undo"],
-  ["?", "Show or hide this list"],
+  ["?", "Show this list. Esc closes it"],
 ];
 
 type Actions = {
@@ -26,7 +27,7 @@ type Actions = {
   nudge: (dx: number, dy: number) => void;
   deleteSelected: () => void;
   undo: () => void;
-  toggleHelp: () => void;
+  openHelp: () => void;
 };
 
 const ARROWS: Record<string, [number, number]> = {
@@ -53,7 +54,7 @@ function handleKey(event: KeyboardEvent, actions: Actions) {
   else if (key >= "1" && key <= "9") actions.chooseLabelNumber(Number(key));
   else if (key === "c") actions.copyPrevious();
   else if (key === "delete") actions.deleteSelected();
-  else if (key === "?") actions.toggleHelp();
+  else if (key === "?") actions.openHelp();
   // Tab is ours only when no button or link has the focus, so the page still works by keyboard.
   else if (key === "tab" && !event.shiftKey && document.activeElement === document.body) {
     return actions.selectNext();
@@ -65,6 +66,7 @@ export function useShortcuts(actions: Actions) {
   // No dependency list: the listener is replaced on every render, so it always has fresh values.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return;
       // Stops the browser's own action, such as Alt + ← leaving the page.
@@ -75,17 +77,24 @@ export function useShortcuts(actions: Actions) {
   });
 }
 
-export function ShortcutHelp() {
+// The browser's own dialog closes with Esc and gives the focus back afterwards.
+export function ShortcutHelp({ ref }: { ref: RefObject<HTMLDialogElement | null> }) {
   return (
-    <table className="shortcuts">
-      <tbody>
-        {HELP.map(([keys, action]) => (
-          <tr key={keys}>
-            <th scope="row">{keys}</th>
-            <td>{action}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <dialog ref={ref} aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <table>
+        <tbody>
+          {HELP.map(([keys, action]) => (
+            <tr key={keys}>
+              <th scope="row">{keys}</th>
+              <td>{action}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <form method="dialog">
+        <button>Close</button>
+      </form>
+    </dialog>
   );
 }
