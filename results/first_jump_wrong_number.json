@@ -1,0 +1,115 @@
+{
+ "about": "The app can show the number of the opening picture just after the first jump of a page load. The picture itself is right. possible fix is not in this repository.",
+ "selfCheck": [
+  {
+   "version": "restyled",
+   "cpuSlowdown": 1,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 3,
+   "cases": [
+    "cfr_2997.mp4 jump 1: 46/0/46"
+   ]
+  },
+  {
+   "version": "restyled",
+   "cpuSlowdown": 4,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 0,
+   "cases": []
+  },
+  {
+   "version": "before the restyle",
+   "cpuSlowdown": 1,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 1,
+   "cases": [
+    "cfr_2997.mp4 jump 1: 46/0/46"
+   ]
+  },
+  {
+   "version": "before the restyle",
+   "cpuSlowdown": 4,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 0,
+   "cases": []
+  },
+  {
+   "version": "possible fix",
+   "cpuSlowdown": 1,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 0,
+   "cases": []
+  },
+  {
+   "version": "possible fix",
+   "cpuSlowdown": 4,
+   "pageLoads": 20,
+   "jumps": 800,
+   "wrongPicture": 0,
+   "wrongNumber": 0,
+   "cases": []
+  }
+ ],
+ "editorOpenedOnFrame200": [
+  {
+   "version": "restyled",
+   "editorLoads": 60,
+   "openedWithWrongNumber": 31,
+   "couldDrawThen": 29,
+   "lastedMs": [
+    16,
+    17,
+    21,
+    8,
+    28,
+    10,
+    48,
+    19,
+    32,
+    32,
+    32,
+    14,
+    14,
+    16,
+    8,
+    42,
+    17,
+    42,
+    25,
+    16,
+    12,
+    17,
+    7,
+    17,
+    16,
+    10,
+    8,
+    16,
+    36,
+    15,
+    11
+   ],
+   "selfCheckLoads": 30,
+   "wrongFirstJumps": 2
+  },
+  {
+   "version": "possible fix",
+   "editorLoads": 60,
+   "openedWithWrongNumber": 0,
+   "couldDrawThen": 0,
+   "lastedMs": [],
+   "selfCheckLoads": 30,
+   "wrongFirstJumps": 0
+  }
+ ]
+}
