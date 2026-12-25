@@ -1,0 +1,25 @@
+insert 540,000 boxes: 7.6 s
+one frame, with the index: 5 boxes, median 0.23 ms, slowest 0.89 ms
+    Index Scan using boxes_by_frame on boxes (actual time=0.005..0.007 rows=5 loops=1)
+      Index Cond: ((video_id = '4'::smallint) AND (frame_index = 77323))
+    Planning Time: 0.049 ms
+    Execution Time: 0.015 ms
+301 nearby frames, with the index: 1505 boxes, median 3.97 ms, slowest 5.35 ms
+    Index Scan using boxes_by_frame on boxes (actual time=0.014..0.359 rows=1505 loops=1)
+      Index Cond: ((video_id = '4'::smallint) AND (frame_index >= 77173) AND (frame_index <= 77473))
+    Planning Time: 0.077 ms
+    Execution Time: 0.408 ms
+540013 boxes: table 50.3 MB, frame index 9.7 MB, all together 72.2 MB
+one frame, without the index: 5 boxes, median 25.77 ms, slowest 31.89 ms
+    Gather (actual time=4.451..20.810 rows=5 loops=1)
+      Workers Planned: 2
+      Workers Launched: 2
+      ->  Parallel Seq Scan on boxes (actual time=7.474..15.053 rows=2 loops=3)
+            Filter: ((video_id = '4'::smallint) AND (frame_index = 77323))
+            Rows Removed by Filter: 180003
+    Planning Time: 0.060 ms
+    Execution Time: 20.830 ms
+GET /boxes: 53.6574 MB, median of 3: 13037 ms
+GET /boxes?frame=77323: 0.0005 MB, median of 3: 27 ms
+editor: boxes appeared after 14325 ms
+editor: next frame with its boxes after 31 ms
