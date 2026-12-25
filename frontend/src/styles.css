@@ -239,7 +239,6 @@ svg.i {
   width: var(--picture-width);
   aspect-ratio: var(--ratio);
   margin: 0 auto;
-  background: #0b1522;
 }
 
 .picture,
@@ -250,7 +249,7 @@ svg.i {
   height: 100%;
 }
 
-/* The shape is already right. This only stops rounding from leaving a 1-pixel line at the edge. */
+/* The shape is already right. This only stops rounding from leaving a thin gap at the edge. */
 .picture {
   object-fit: fill;
 }

@@ -56,6 +56,13 @@ export default function BoxLayer(props: Props) {
   const unit = height / 720;
   const handleSize = 14 * unit;
 
+  // Above the box, or below it if there is no room, so the label does not hide what is in the box.
+  function labelTop({ y, h }: Rect) {
+    const space = 32 * unit;
+    if (y >= space) return y - space;
+    return y + h + space <= height ? y + h + 6 * unit : y + 6 * unit;
+  }
+
   // Screen position to whole video pixels, kept inside the picture.
   function videoPoint(event: PointerEvent): Point {
     const screenToVideo = svgRef.current!.getScreenCTM()!.inverse();
@@ -138,9 +145,8 @@ export default function BoxLayer(props: Props) {
               stroke={colour}
               onPointerDown={(event) => startMoving(event, box)}
             />
-            {/* HTML inside the SVG, because an SVG background cannot fit itself to its text.
-                The label goes inside the box when there is no room above it. */}
-            <foreignObject x={rect.x} y={rect.y + (rect.y > 32 * unit ? -32 : 6) * unit} width={1} height={1}>
+            {/* HTML inside the SVG, because an SVG background cannot fit itself to its text. */}
+            <foreignObject x={rect.x} y={labelTop(rect)} width={1} height={1}>
               <span className="tag" style={{ "--c": colour, fontSize: 18 * unit } as CSSProperties}>
                 {box.label}
               </span>
