@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import { getVideo, listVideos, uploadVideo } from "./api";
 import type { VideoDetails, VideoSummary } from "./api";
+import { videoInAddress } from "./address";
 import Player from "./Player";
 import VideoPicker from "./VideoPicker";
 
@@ -13,7 +14,7 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function openVideo(id: number) {
+  async function openVideo(id: number | string) {
     try {
       setCurrent(await getVideo(id));
       setMessage("");
@@ -26,8 +27,8 @@ export default function App() {
     try {
       const found = await listVideos();
       setVideos(found);
-      const first = found.find((video) => video.name === FIRST_VIDEO);
-      if (first) await openVideo(first.id);
+      const first = videoInAddress() ?? found.find((video) => video.name === FIRST_VIDEO)?.id;
+      if (first !== undefined) await openVideo(first);
     } catch (error) {
       setMessage((error as Error).message);
     }

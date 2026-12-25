@@ -46,3 +46,35 @@ test("a new upload opens by itself", async ({ page }) => {
   await expect(page.locator("video")).toHaveAttribute("src", `/videos/${id}/file`);
   await expect(page.locator(picker)).toHaveValue(String(id));
 });
+
+test("a reload returns to the same video and frame", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  const id = (await page.locator('optgroup[label="Accuracy test clips"] option').last().getAttribute("value"))!;
+  await page.getByLabel("Video", { exact: true }).selectOption(id);
+  await expect(page).toHaveURL(`/?video=${id}&frame=0`);
+
+  // More steps than Chrome allows address changes in this time.
+  for (let i = 0; i < 260; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".status")).toHaveText("confirmed");
+  const frame = Number((await page.locator(".controls strong").textContent())!.replace("Frame ", ""));
+  expect(frame).toBeGreaterThan(20);
+  await expect(page).toHaveURL(`/?video=${id}&frame=${frame}`);
+
+  await page.reload();
+  await expectFrame(page, frame);
+  await expect(page.locator("select")).toHaveValue(id);
+});
+
+test("a wrong address shows a message or the nearest frame", async ({ page }) => {
+  await page.goto("/?video=999999");
+  await expect(page.getByText("There is no video with id 999999.")).toBeVisible();
+
+  await page.goto("/");
+  await expectFrame(page, 0);
+  const id = await page.locator("select").inputValue();
+  await page.goto(`/?video=${id}&frame=99999`);
+  await expectFrame(page, 449);
+  await page.goto(`/?video=${id}&frame=abc`);
+  await expectFrame(page, 0);
+});

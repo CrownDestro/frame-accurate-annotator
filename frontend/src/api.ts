@@ -45,8 +45,9 @@ export function listVideos() {
   return request<VideoSummary[]>("/videos");
 }
 
-export function getVideo(id: number) {
-  return request<VideoDetails>(`/videos/${id}`);
+// The id can come from the page address, so it may be text.
+export function getVideo(id: number | string) {
+  return request<VideoDetails>(`/videos/${encodeURIComponent(id)}`);
 }
 
 export function uploadVideo(file: File) {

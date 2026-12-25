@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Rect, VideoDetails } from "./api";
+import { frameInAddress, writeAddress } from "./address";
 import BoxLayer from "./BoxLayer";
 import BoxList from "./BoxList";
 import { ShortcutHelp, useShortcuts } from "./Shortcuts";
@@ -31,6 +32,13 @@ export default function Player({ video }: { video: VideoDetails }) {
   const selected = isLocked ? undefined : frameBoxes.find((box) => box.key === selectedKey);
   const labels = [...new Set([...FIRST_LABELS, ...addedLabels, ...boxes.map((box) => box.label)])];
   const colourOf = (label: string) => COLOURS[labels.indexOf(label) % COLOURS.length];
+
+  // Waits until the frame rests, because Chrome ignores very frequent address changes.
+  useEffect(() => {
+    if (phase !== "ready") return;
+    const timer = setTimeout(() => writeAddress(video.id, frame), 200);
+    return () => clearTimeout(timer);
+  }, [phase, video.id, frame]);
 
   function handleJump(event: FormEvent) {
     event.preventDefault();
@@ -120,7 +128,7 @@ export default function Player({ video }: { video: VideoDetails }) {
             preload="auto"
             muted
             playsInline
-            onLoadedData={() => seekTo(0)}
+            onLoadedData={() => seekTo(frameInAddress(video.id))}
             onPlay={handlePlay}
             onPause={handlePause}
           />
