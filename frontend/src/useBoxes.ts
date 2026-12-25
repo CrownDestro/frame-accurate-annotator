@@ -26,8 +26,8 @@ export function useBoxes(videoId: number) {
   const [error, setError] = useState("");
   const queue = useRef(Promise.resolve());
   const waiting = useRef(new Set<number>());
-  // How to reverse each change, newest last, and the frame it was on.
-  const undoSteps = useRef<{ frame: number; reverse: () => void }[]>([]);
+  // How to reverse each change, newest last, and the frame it was on (null if on many).
+  const undoSteps = useRef<{ frame: number | null; reverse: () => void }[]>([]);
 
   function replaceAll(next: Box[]) {
     newest.current = next;
@@ -73,7 +73,6 @@ export function useBoxes(videoId: number) {
           : await createBox(videoId, values);
         patch(key, { saved: { id, version }, state: stateAfterSave(key) });
       }
-      setError("");
     } catch (problem) {
       handleFailure(box, problem as Error);
     }
@@ -97,6 +96,8 @@ export function useBoxes(videoId: number) {
 
   // One save at a time: a box moved while it is first being saved needs the id from that save.
   function save(key: number) {
+    // Cleared by a new change, not by the next save, which would hide a problem with one of many boxes.
+    setError("");
     patch(key, { state: "saving" });
     // A save that has not started yet will send the newest values anyway.
     if (waiting.current.has(key)) return;
@@ -135,7 +136,24 @@ export function useBoxes(videoId: number) {
     apply(key, { deleted: true });
   }
 
-  /** Reverses the last change and returns its frame, or null if there is nothing to undo. */
+  /** Renames a label on all its boxes as one undo step. undoList puts the old name back in the list. */
+  function renameLabel(from: string, to: string, undoList: () => void) {
+    const replace = (old: string, label: string) =>
+      newest.current
+        .filter((box) => !box.deleted && box.label === old)
+        .forEach((box) => apply(box.key, { label }));
+    replace(from, to);
+    undoSteps.current.push({
+      frame: null,
+      reverse: () => {
+        undoList();
+        // The new name was not in use before, so every box that has it now got it from this rename.
+        replace(to, from);
+      },
+    });
+  }
+
+  /** Reverses the last change and returns its frame, or null if there is no single frame. */
   function undo() {
     const step = undoSteps.current.pop();
     step?.reverse();
@@ -156,5 +174,5 @@ export function useBoxes(videoId: number) {
   }, [hasUnsaved]);
 
   const visible = boxes.filter((box) => !box.deleted);
-  return { boxes: visible, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, undo, retry };
+  return { boxes: visible, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, renameLabel, undo, retry };
 }

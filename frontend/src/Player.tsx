@@ -17,7 +17,7 @@ const COLOURS = ["#ffb000", "#00a3d9", "#e0468a", "#3f9e4d", "#8b5cf6", "#e8612c
 export default function Player({ video }: { video: VideoDetails }) {
   const { videoRef, frame, requested, phase, isMismatch, seekTo, handlePlay, handlePause } =
     useFrameSeek(video.frame_times);
-  const { boxes, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, undo, retry } =
+  const { boxes, isLoaded, hasUnsaved, error, addBoxes, changeBox, removeBox, renameLabel, undo, retry } =
     useBoxes(video.id);
   const jumpInput = useRef<HTMLInputElement>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
@@ -56,6 +56,17 @@ export default function Player({ video }: { video: VideoDetails }) {
     // Keeps the order on screen and puts the new label last.
     setListedLabels([...labels, label]);
     chooseLabel(label);
+  }
+
+  function renameEverywhere(from: string, to: string) {
+    const swap = (old: string, name: string) => {
+      setListedLabels((list) => list.map((label) => (label === old ? name : label)));
+      setNewBoxLabel((label) => (label === old ? name : label));
+    };
+    // Fixes the order on screen first, so the renamed label keeps its place.
+    setListedLabels(labels);
+    swap(from, to);
+    renameLabel(from, to, () => swap(to, from));
   }
 
   function drawBox(rect: Rect) {
@@ -188,6 +199,8 @@ export default function Player({ video }: { video: VideoDetails }) {
           colourOf={colourOf}
           onChoose={chooseLabel}
           onAdd={addLabel}
+          canRename={isLoaded}
+          onRename={renameEverywhere}
         />
         <hr />
         <BoxList

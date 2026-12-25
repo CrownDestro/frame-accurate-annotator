@@ -480,6 +480,20 @@ aside input {
   background: var(--bg);
 }
 
+.rename {
+  flex: 1;
+}
+
+aside .rename [role="alert"] {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 hr {
   margin: 16px 0;
   border: 0;
