@@ -21,7 +21,7 @@ export default function Player({ video }: { video: VideoDetails }) {
     useBoxes(video.id);
   const jumpInput = useRef<HTMLInputElement>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
-  const [addedLabels, setAddedLabels] = useState<string[]>([]);
+  const [listedLabels, setListedLabels] = useState(FIRST_LABELS);
   const [newBoxLabel, setNewBoxLabel] = useState(FIRST_LABELS[0]);
   const [selectedKey, setSelectedKey] = useState<number | null>(null);
   const [notice, setNotice] = useState({ frame: 0, text: "" });
@@ -31,7 +31,7 @@ export default function Player({ video }: { video: VideoDetails }) {
   const frameBoxes = boxes.filter((box) => box.frame_index === frame);
   // Looked up among this frame's boxes, so a box on another frame can never be changed.
   const selected = isLocked ? undefined : frameBoxes.find((box) => box.key === selectedKey);
-  const labels = [...new Set([...FIRST_LABELS, ...addedLabels, ...boxes.map((box) => box.label)])];
+  const labels = [...new Set([...listedLabels, ...boxes.map((box) => box.label)])];
   const colourOf = (label: string) => COLOURS[labels.indexOf(label) % COLOURS.length];
 
   // Waits until the frame rests, because Chrome ignores very frequent address changes.
@@ -53,7 +53,8 @@ export default function Player({ video }: { video: VideoDetails }) {
   }
 
   function addLabel(label: string) {
-    setAddedLabels([...addedLabels, label]);
+    // Keeps the order on screen and puts the new label last.
+    setListedLabels([...labels, label]);
     chooseLabel(label);
   }
 
