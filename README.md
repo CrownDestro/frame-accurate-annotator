@@ -39,6 +39,7 @@ Windows 11) in Chrome 159. The picture's own frame number is read by a program a
 | Variable frame rate | 20 | 20 | 0 | 0 |
 
 Jumping to every frame of both clips (600 and 355) also gave no misses, in Chrome and in Edge 159.
+The page's own frame number matched the picture every time.
 
 **My first versions were wrong.** Correct jumps out of 20, same seed:
 
@@ -58,7 +59,12 @@ Version 2 had two separate problems on the variable-rate clip:
 In both cases the page gave the number of the frame really on screen, so a box would still have been
 saved correctly. Version 3 fixed both.
 
-To repeat this, open http://localhost:8000/selfcheck. Raw output is in [`results/`](results).
+**A later bug, now fixed:** just after opening on a later frame, the page could show the wrong number for
+a moment (15 of 60 openings), because the browser reported the opening picture late. The page now waits up
+to 0.2 s for the right picture before it says "confirmed" (0 of 60), and warns if another frame stays.
+
+To repeat this, open http://localhost:8000/selfcheck. Raw output of
+the final run is in [`results/`](results), in the files that start with `v3_final`.
 
 ## How a box gets the right frame
 
