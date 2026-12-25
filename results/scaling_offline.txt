@@ -1,0 +1,28 @@
+Requests made by the running pages (Chrome):
+/: 7 requests, 0 outside 
+/selfcheck: 8 requests, 0 outside 
+/docs: 5 requests, 3 outside https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js https://fastapi.tiangolo.com/img/favicon.png
+
+Build with the network off (docker build --network=none --no-cache), stage by stage:
+#8 70.88 npm error Exit handler never called!
+#8 70.88 npm error This is an error with npm itself. Please report this error at:
+#8 70.88 npm error   <https://github.com/npm/cli/issues>
+#5 7.138   Temporary failure resolving 'deb.debian.org'
+#5 7.138   Temporary failure resolving 'deb.debian.org'
+#5 7.138   Temporary failure resolving 'deb.debian.org'
+#7 1.475 ERROR: Could not find a version that satisfies the requirement fastapi==0.168.4 (from versions: none)
+#7 1.476 ERROR: No matching distribution found for fastapi==0.168.4
+#7 ERROR: process "/bin/sh -c pip install --no-cache-dir --retries 1 -r requirements.txt" did not complete successfully: exit code: 1
+
+First start of the built images on a Docker network with no way out:
+internet: not reachable, URLError
+health: {'status': 'ok', 'database': 'ok'}
+demo clips loaded: [('ferry_demo.mp4', 450), ('cfr_2997.mp4', 600), ('vfr.mp4', 355)]
+export of video 1: 4 boxes
+upload: {'id': 4, 'frame_count': 450}
+
+What needs internet to build:
+- base images node:22.24.0-slim and python:3.13.18-slim-trixie, and postgres:17.12, from Docker Hub
+- npm packages from registry.npmjs.org (Dockerfile stage 1)
+- ffmpeg and fonts-dejavu-core from the Debian servers (stage 2)
+- Python packages from pypi.org (stage 2; also requirements-dev.txt for the tests)
