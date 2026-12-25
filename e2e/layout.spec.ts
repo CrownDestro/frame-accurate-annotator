@@ -110,7 +110,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650], [1920, 96
     await page.goto("/");
     await expectFrame(page, 0);
 
-    const parts = [".top-bar", ".readout", ".stage", ".row", "aside"];
+    const parts = [".top-bar", ".readout", ".stage", "input[type=range]", ".row", "aside"];
     let bottomOfPart = 0;
     for (const part of parts) {
       const area = (await page.locator(part).boundingBox())!;
@@ -142,3 +142,38 @@ for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650], [1920, 96
     expect(await page.locator(".box-layer").boundingBox()).toEqual(picture);
   });
 }
+
+test("the slider seeks, then gives the arrow keys back", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  const slider = page.getByLabel("Frame position");
+  const area = (await slider.boundingBox())!;
+  const middle = area.y + area.height / 2;
+
+  await page.mouse.move(area.x + 8, middle);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width / 2, middle, { steps: 20 });
+  // While it is held, it stays under the pointer and the picture follows.
+  await expect(page.locator(".readout strong")).toHaveText(await slider.inputValue());
+  expect(Math.abs(Number(await slider.inputValue()) - 224)).toBeLessThanOrEqual(5);
+
+  // Released away from the slider, as people often do.
+  await page.mouse.move(area.x + area.width / 4, middle - 200, { steps: 5 });
+  const chosen = Number(await slider.inputValue());
+  await page.mouse.up();
+  await expectFrame(page, chosen);
+  await expect(slider).not.toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expectFrame(page, chosen + 1);
+  await expect(slider).toHaveValue(String(chosen + 1));
+});
+
+test("the play button changes to pause while playing", async ({ page }) => {
+  await page.goto("/");
+  await expectFrame(page, 0);
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.locator(".status")).toHaveText("playing");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.locator(".status")).toHaveText("confirmed");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+});
