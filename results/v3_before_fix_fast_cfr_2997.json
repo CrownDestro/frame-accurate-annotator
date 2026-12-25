@@ -1,0 +1,53 @@
+{
+ "momentsWhileStepping": 201,
+ "moments": 363,
+ "framesSeen": 101,
+ "wrong": [
+  {
+   "ms": 348,
+   "number": 0,
+   "picture": 1,
+   "status": "different frame",
+   "canDraw": true
+  }
+ ],
+ "around": [
+  [
+   {
+    "ms": 189,
+    "number": 0,
+    "picture": -1,
+    "status": "seeking",
+    "canDraw": false
+   },
+   {
+    "ms": 348,
+    "number": 0,
+    "picture": 1,
+    "status": "different frame",
+    "canDraw": true
+   },
+   {
+    "ms": 361,
+    "number": 1,
+    "picture": 1,
+    "status": "confirmed",
+    "canDraw": true
+   },
+   {
+    "ms": 419,
+    "number": 1,
+    "picture": -1,
+    "status": "seeking",
+    "canDraw": false
+   },
+   {
+    "ms": 445,
+    "number": 2,
+    "picture": 2,
+    "status": "confirmed",
+    "canDraw": true
+   }
+  ]
+ ]
+}

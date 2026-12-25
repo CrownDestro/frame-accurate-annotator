@@ -1,0 +1,20 @@
+{
+ "requested": 239,
+ "waitedMs": 20,
+ "moments": [
+  {
+   "ms": 720,
+   "number": 230,
+   "picture": -1,
+   "status": "seeking",
+   "canDraw": false
+  },
+  {
+   "ms": 740,
+   "number": 240,
+   "picture": 240,
+   "status": "different frame",
+   "canDraw": true
+  }
+ ]
+}
