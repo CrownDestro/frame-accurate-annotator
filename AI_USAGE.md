@@ -30,3 +30,4 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Fix to autosave | Claude Code | A browser test failed once and showed that a box could be called saved while a newer change was waiting. A slowed-network test failed before the fix and passed after it |
 | README | Claude Code | Numbers taken from files in `results/`; its commands were run in a fresh clone in PowerShell |
 | Fresh-clone test | Claude Code | New folder and volumes, image built without cache; output in `results/fresh_clone.txt` |
+| Layout clean-up, Shift + drag, video and frame in the address | Claude Code, from my list of changes | `e2e/layout.spec.ts` checks that everything fits at 1366×768 and 1920×1080, the picker, the dialog and the reload. The accuracy check was run again: `results/v3_ui_*.json` |
