@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+const LONGEST_WAIT_MS = 200;
+
 export const SEEK_METHOD = "v3: v2, with clips re-encoded without B-frames";
 
 type Phase = "seeking" | "playing" | "ready";
@@ -55,6 +57,15 @@ export function useFrameSeek(frameTimes: number[]) {
     return Math.min((frameTimes[n] + end) / 2, videoRef.current!.duration);
   }
 
+  // The browser can report the picture from before a seek late, just after the seek. The right
+  // one then follows. If it does not come in time, the frame really shown stays, with a warning.
+  async function waitForPictureOf(n: number) {
+    const giveUpAt = performance.now() + LONGEST_WAIT_MS;
+    while (shownFrame.current !== n && nextTarget.current === null && performance.now() < giveUpAt) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  }
+
   async function seekTo(target: number) {
     nextTarget.current = Math.min(Math.max(target, 0), frameTimes.length - 1);
     // One seek at a time. The loop below picks up the newest target when it is free.
@@ -69,9 +80,11 @@ export function useFrameSeek(frameTimes: number[]) {
       nextTarget.current = null;
       setRequested(n);
       await seekVideo(video, middleOf(n));
+      await waitForPictureOf(n);
     }
     isSeeking.current = false;
-    setPhase("ready");
+    // Play may have been pressed during the wait, and drawing must stay locked then.
+    setPhase(video.paused ? "ready" : "playing");
   }
 
   function handlePlay() {
