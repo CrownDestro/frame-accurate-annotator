@@ -118,8 +118,8 @@ export default function Player({ video }: { video: VideoDetails }) {
   });
 
   return (
-    <section>
-      <div className="editor">
+    <main className="editor">
+      <section className="panel work">
         <div className="stage">
           <video
             ref={videoRef}
@@ -148,63 +148,67 @@ export default function Player({ video }: { video: VideoDetails }) {
             />
           )}
         </div>
-        <BoxList
-          labels={labels}
-          currentLabel={selected?.label ?? newBoxLabel}
-          boxes={frameBoxes}
-          selectedKey={selected?.key ?? null}
-          isLocked={isLocked}
-          colourOf={colourOf}
-          onChooseLabel={chooseLabel}
-          onAddLabel={addLabel}
-          onSelect={setSelectedKey}
-          onDelete={removeBox}
-        />
-      </div>
-      <div className="controls">
-        <button onClick={() => seekTo(frame - 1)}>← Back</button>
-        <button onClick={togglePlay}>Play / pause</button>
-        <button onClick={() => seekTo(frame + 1)}>Forward →</button>
-        <span>
-          <strong>Frame {frame}</strong> of 0 to {lastFrame}
-        </span>
-        <span className={`status ${isMismatch ? "mismatch" : phase}`}>
-          {isMismatch ? "different frame" : PHASE_WORDS[phase]}
-        </span>
-        <form onSubmit={handleJump}>
-          <label>
-            Go to frame{" "}
-            <input
-              ref={jumpInput}
-              type="number"
-              min={0}
-              max={lastFrame}
-              value={jumpText}
-              onChange={(event) => setJumpText(event.target.value)}
-            />
-          </label>
-          <button>Go</button>
-        </form>
-        <span data-testid="save-state">{hasUnsaved ? "Not all changes are saved" : "All changes saved"}</span>
-      </div>
-      <div className="controls">
-        <button onClick={copyPrevious}>Copy previous (C)</button>
-        <button onClick={undoLast}>Undo (Ctrl + Z)</button>
-        <button onClick={() => helpDialog.current!.showModal()}>Shortcuts (?)</button>
-        <a href={`/videos/${video.id}/export`}>Download COCO</a>
-        {notice.frame === frame && <span role="status">{notice.text}</span>}
-      </div>
+        <div className="controls">
+          <button onClick={() => seekTo(frame - 1)}>← Back</button>
+          <button className="play" onClick={togglePlay}>
+            {phase === "playing" ? "Pause" : "Play"}
+          </button>
+          <button onClick={() => seekTo(frame + 1)}>Forward →</button>
+          <span className="frame-number">
+            <strong>Frame {frame}</strong> of 0 to {lastFrame}
+          </span>
+          <span className={`status ${isMismatch ? "mismatch" : phase}`}>
+            {isMismatch ? "different frame" : PHASE_WORDS[phase]}
+          </span>
+          <form onSubmit={handleJump}>
+            <label>
+              Go to frame{" "}
+              <input
+                ref={jumpInput}
+                type="number"
+                min={0}
+                max={lastFrame}
+                value={jumpText}
+                onChange={(event) => setJumpText(event.target.value)}
+              />
+            </label>
+            <button>Go</button>
+          </form>
+          <span data-testid="save-state" className={hasUnsaved ? "unsaved" : "hint"}>
+            {hasUnsaved ? "Not all changes are saved" : "All changes saved"}
+          </span>
+        </div>
+        <div className="controls quiet">
+          <button onClick={copyPrevious}>Copy previous (C)</button>
+          <button onClick={undoLast}>Undo (Ctrl + Z)</button>
+          <button onClick={() => helpDialog.current!.showModal()}>Shortcuts (?)</button>
+          <a href={`/videos/${video.id}/export`}>Download COCO</a>
+          {notice.frame === frame && <span role="status">{notice.text}</span>}
+        </div>
+        {error && (
+          <p role="alert">
+            {error} {boxes.some((box) => box.state === "failed") && <button onClick={retry}>Retry</button>}
+          </p>
+        )}
+        {isMismatch && (
+          <p role="alert">
+            You asked for frame {requested}, but the browser is showing frame {frame}.
+          </p>
+        )}
+      </section>
+      <BoxList
+        labels={labels}
+        currentLabel={selected?.label ?? newBoxLabel}
+        boxes={frameBoxes}
+        selectedKey={selected?.key ?? null}
+        isLocked={isLocked}
+        colourOf={colourOf}
+        onChooseLabel={chooseLabel}
+        onAddLabel={addLabel}
+        onSelect={setSelectedKey}
+        onDelete={removeBox}
+      />
       <ShortcutHelp ref={helpDialog} />
-      {error && (
-        <p role="alert">
-          {error} {boxes.some((box) => box.state === "failed") && <button onClick={retry}>Retry</button>}
-        </p>
-      )}
-      {isMismatch && (
-        <p role="alert">
-          You asked for frame {requested}, but the browser is showing frame {frame}.
-        </p>
-      )}
-    </section>
+    </main>
   );
 }

@@ -163,7 +163,7 @@ export default function SelfCheck() {
   }, []);
 
   return (
-    <main>
+    <main className="self-check">
       <h1>Frame accuracy self-check</h1>
       <p>Jumps to a frame, then reads the number in the picture and compares the two.</p>
       {clips.length === 0 ? <p>{message}</p> : <Checker clips={clips} />}

@@ -99,3 +99,35 @@ test("shortcuts open in a dialog that Esc closes", async ({ page }) => {
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 });
+
+// The last size is about what a browser window leaves on a 1366 x 768 screen.
+for (const [width, height] of [[1366, 768], [1920, 1080], [1366, 650]]) {
+  test(`everything fits without scrolling at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expectFrame(page, 0);
+
+    const parts = [".top-bar", ".box-layer", ".controls >> nth=0", ".controls >> nth=1", "aside"];
+    let bottomOfPart = 0;
+    for (const part of parts) {
+      const area = (await page.locator(part).boundingBox())!;
+      expect(area.x + area.width, `${part} right edge`).toBeLessThanOrEqual(width);
+      expect(area.y + area.height, `${part} bottom edge`).toBeLessThanOrEqual(height);
+      if (part !== "aside") {
+        // Each part starts below the one before, so nothing is covered.
+        expect(area.y, `${part} top edge`).toBeGreaterThanOrEqual(bottomOfPart);
+        bottomOfPart = area.y + area.height;
+      }
+    }
+    const scrolls = await page.evaluate(() =>
+      [document.documentElement, document.querySelector("aside")!].map((part) => part.scrollHeight > part.clientHeight),
+    );
+    expect(scrolls).toEqual([false, false]);
+
+    // Every control is on the same line: one row under the video.
+    const tops = await page.locator(".controls >> nth=0").locator("button").evaluateAll((buttons) =>
+      buttons.map((button) => Math.round(button.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+  });
+}

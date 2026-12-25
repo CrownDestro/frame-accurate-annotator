@@ -29,7 +29,7 @@ export default function BoxList(props: Props) {
   }
 
   return (
-    <aside>
+    <aside className="panel">
       <h3>{selectedKey === null ? "Label for new boxes" : "Label of the selected box"}</h3>
       <ul className="labels">
         {labels.map((label, index) => (
