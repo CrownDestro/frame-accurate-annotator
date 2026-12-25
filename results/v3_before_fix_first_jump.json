@@ -7,7 +7,21 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
-   "ms": 32
+   "ms": 27
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 12
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 40
   },
   {
    "clip": "vfr.mp4",
@@ -28,6 +42,20 @@
    "requested": 226,
    "app": 226,
    "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 17
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
    "ms": 12
   },
   {
@@ -36,6 +64,20 @@
    "app": 46,
    "picture": 46,
    "ms": 12
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 22
   },
   {
    "clip": "vfr.mp4",
@@ -63,6 +105,48 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
+   "ms": 17
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 16
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 12
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 15
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 12
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
    "ms": 12
   },
   {
@@ -77,7 +161,77 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
-   "ms": 10
+   "ms": 16
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 11
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 8
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 11
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 14
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 9
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 16
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 9
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 20
   },
   {
    "clip": "vfr.mp4",
@@ -98,20 +252,6 @@
    "requested": 226,
    "app": 226,
    "picture": 226,
-   "ms": 10
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 11
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
    "ms": 12
   },
   {
@@ -119,217 +259,7 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
-   "ms": 14
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 12
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 13
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 15
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 8
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 13
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 13
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 12
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 10
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 12
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 13
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 8
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 12
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 11
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 10
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 9
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 11
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 13
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 13
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 8
+   "ms": 21
   },
   {
    "clip": "vfr.mp4",
@@ -343,14 +273,28 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
-   "ms": 13
+   "ms": 21
   },
   {
    "clip": "vfr.mp4",
    "requested": 226,
    "app": 226,
    "picture": 226,
-   "ms": 12
+   "ms": 7
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 19
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 8
   },
   {
    "clip": "cfr_2997.mp4",
@@ -371,7 +315,77 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
+   "ms": 19
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 26
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
    "ms": 9
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 16
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 10
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 21
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 10
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 9
+  },
+  {
+   "clip": "vfr.mp4",
+   "requested": 226,
+   "app": 226,
+   "picture": 226,
+   "ms": 11
+  },
+  {
+   "clip": "cfr_2997.mp4",
+   "requested": 46,
+   "app": 46,
+   "picture": 46,
+   "ms": 20
   },
   {
    "clip": "vfr.mp4",
@@ -385,7 +399,7 @@
    "requested": 46,
    "app": 46,
    "picture": 46,
-   "ms": 12
+   "ms": 18
   },
   {
    "clip": "vfr.mp4",
@@ -407,20 +421,6 @@
    "app": 226,
    "picture": 226,
    "ms": 12
-  },
-  {
-   "clip": "cfr_2997.mp4",
-   "requested": 46,
-   "app": 46,
-   "picture": 46,
-   "ms": 9
-  },
-  {
-   "clip": "vfr.mp4",
-   "requested": 226,
-   "app": 226,
-   "picture": 226,
-   "ms": 11
   }
  ]
 }

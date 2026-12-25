@@ -85,14 +85,17 @@ test("opening on a later frame never shows a wrong number, 60 times", async ({ p
   expect(wrong).toEqual([]);
 });
 
-test("the first self-check jump shows the right number, 30 times", async ({ page }) => {
+test("the first self-check jump shows the right number, 30 times", async ({ browser }) => {
   const firstJumps = [];
   for (let i = 0; i < 30; i++) {
+    // A new session each time, with nothing cached, like someone's first visit.
+    const page = await browser.newPage();
     await page.goto("/selfcheck");
     await page.getByRole("button", { name: "Run 20 random jumps" }).click();
     await expect(page.getByRole("status")).toHaveText("Finished", { timeout: 30_000 });
     const report = JSON.parse((await page.getByTestId("report").textContent())!);
     for (const { clip, jumps } of report.results) firstJumps.push({ clip, ...jumps[0] });
+    await page.close();
   }
   const wrong = firstJumps.filter((jump) => jump.app !== jump.picture || jump.requested !== jump.picture);
   saveResult("first_jump", { pageLoads: 30, wrong: wrong.length, firstJumps });
