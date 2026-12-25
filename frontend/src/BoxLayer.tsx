@@ -114,6 +114,8 @@ export default function BoxLayer(props: Props) {
       ref={svgRef}
       className="box-layer"
       viewBox={`0 0 ${width} ${height}`}
+      // Capture runs before the boxes get the event, so Shift draws even on top of a box.
+      onPointerDownCapture={(event) => event.shiftKey && startDrawing(event)}
       onPointerDown={startDrawing}
       onPointerMove={continueDrag}
       onPointerUp={finishDrag}

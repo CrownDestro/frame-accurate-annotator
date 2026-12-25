@@ -7,6 +7,7 @@ const HELP = [
   ["Space", "Play or pause"],
   ["1 to 9", "Choose a label; also relabels the selected box"],
   ["C", "Copy the previous frame's boxes to this frame"],
+  ["Shift + drag", "Draw a new box on top of another box"],
   ["Tab", "Select the next box"],
   ["Alt + arrows", "Move the selected box by 1 pixel"],
   ["Delete", "Delete the selected box"],

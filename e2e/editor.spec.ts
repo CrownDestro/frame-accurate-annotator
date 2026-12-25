@@ -78,3 +78,26 @@ test("a change made by someone else is shown, not overwritten", async ({ page, r
   await expect(page.getByText("Someone else changed this box first")).toBeVisible();
   expect((await storedBoxes(request, FRAME))[0].x).toBe(100);
 });
+
+test("Shift + drag draws a new box on top of an existing one", async ({ page, request }) => {
+  await drag(page, [400, 200], [800, 500]);
+  await waitUntilSaved(page);
+  const [first] = await storedBoxes(request, FRAME);
+
+  // Without Shift this drag moves the box. With Shift it draws, also from a corner handle.
+  await drag(page, [500, 300], [600, 400]);
+  await page.keyboard.press("Control+z");
+  await waitUntilSaved(page);
+  await page.keyboard.down("Shift");
+  await drag(page, [500, 300], [600, 400]);
+  await drag(page, [800, 500], [900, 600]);
+  await page.keyboard.up("Shift");
+  await waitUntilSaved(page);
+
+  const boxes = await storedBoxes(request, FRAME);
+  expect(boxes).toHaveLength(3);
+  const same = boxes.find((box) => box.id === first.id)!;
+  expectNear(same, [first.x, first.y, first.w, first.h]);
+  expectNear(boxes[1], [500, 300, 100, 100]);
+  expectNear(boxes[2], [800, 500, 100, 100]);
+});

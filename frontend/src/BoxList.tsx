@@ -69,6 +69,9 @@ export default function BoxList(props: Props) {
             </li>
           ))}
       </ul>
+
+      <p className="hint">Hold Shift to draw over a box.</p>
+      <p className="hint">Press C to copy the boxes from the previous frame.</p>
     </aside>
   );
 }
