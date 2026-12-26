@@ -36,3 +36,5 @@ Claude Code ran the checks below. My own review is not recorded here until I hav
 | Scaling measurements | Claude Code | Scripts in `scripts/scaling/` and `e2e/scaling/`, raw output in `results/scaling_*`, run in a separate Docker project. The jump to minute 43 was checked against the number in the picture |
 | `scripts/compare_coco.py` | Claude Code | Tried on two small made-up files where the right IoU was worked out by hand |
 | Scaling answers | Drafted by Claude Code from my choices for each question and the measurements above | Numbers come from `results/scaling_summary.md`. My own labelling test for question 4 is still to be done |
+| Shift + arrow moves 5 frames instead of 10 | Claude Code, at my request | `e2e/shortcuts.spec.ts` presses the keys in Chrome and reads the frame numbers |
+| Second demo clip `motorway_demo.mp4` | Claude Code; I chose the video and confirmed the credit | Box positions were chosen by eye from the frames, then viewed in Chrome. Looked at enlarged frames: no number plate or face could be read. Started on empty volumes: four clips in the right order, and `test_seed.py` compares every box |

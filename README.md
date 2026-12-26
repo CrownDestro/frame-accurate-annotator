@@ -11,7 +11,7 @@ docker compose up
 ```
 
 Open http://localhost:8000. The first run needs internet and a few minutes to build. It then converts
-three demo clips, so the page takes about half a minute more to appear. Upload a clip, or use the
+four demo clips, so the page takes about half a minute more to appear. Upload a clip, or use the
 demo clip, and drag on the picture to draw a box. Press `?` for the keyboard shortcuts.
 
 ## Example API call
@@ -75,7 +75,7 @@ be drawn once this is confirmed. They are stored in video pixels, on a frame tha
 ## One decision and its cost
 
 **Every upload is re-encoded.** This removes B-frames, which caused the misses in version 2. The cost
-is waiting, space and a little picture quality. The 15-second demo clip took 9 seconds and grew from
+is waiting, space and a little picture quality. The 15-second ferry clip took 9 seconds and grew from
 2.9 to 6.4 MB. A 10-second 4K clip at 60 fps took 40 seconds.
 
 ## What still fails
@@ -109,6 +109,8 @@ npx playwright test
 
 ## Credits
 
-Demo clip: "Foilcat passing slower ferry in Hong Kong" by Leonhard Weese, CC BY 3.0, trimmed and
-resized. See [`samples/CREDITS.md`](samples/CREDITS.md). AI tools wrote the code and this README:
+Demo clips: "Foilcat passing slower ferry in Hong Kong" by Leonhard Weese, CC BY 3.0, and
+["Motorway A40 - on bridge above the traffic"](https://commons.wikimedia.org/wiki/File:Motorway_A40_-_on_bridge_above_the_traffic.webm)
+by Kathinka Engels / Sounds of Changes, CC BY 3.0 Unported. Both were trimmed, resized and had their
+sound removed. See [`samples/CREDITS.md`](samples/CREDITS.md). AI tools wrote the code and this README:
 [`AI_USAGE.md`](AI_USAGE.md) says what and how it was checked.
