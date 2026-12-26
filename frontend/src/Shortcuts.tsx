@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 
 const HELP = [
   ["← →", "One frame back or forward"],
-  ["Shift + ← →", "Ten frames back or forward"],
+  ["Shift + ← →", "Five frames back or forward"],
   ["G", "Type a frame number"],
   ["Space", "Play or pause"],
   ["1 to 9", "Choose a label; also relabels the selected box"],
@@ -48,7 +48,7 @@ function handleKey(event: KeyboardEvent, actions: Actions) {
 
   const arrow = ARROWS[event.key];
   if (arrow && event.altKey) actions.nudge(...arrow);
-  else if (arrow && arrow[0] !== 0) actions.stepBy(arrow[0] * (event.shiftKey ? 10 : 1));
+  else if (arrow && arrow[0] !== 0) actions.stepBy(arrow[0] * (event.shiftKey ? 5 : 1));
   else if (key === "g") actions.focusJump();
   else if (key === " ") actions.togglePlay();
   else if (key >= "1" && key <= "9") actions.chooseLabelNumber(Number(key));

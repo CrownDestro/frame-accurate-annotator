@@ -9,15 +9,15 @@ test("keys move between frames", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expectFrame(page, 101);
   await page.keyboard.press("Shift+ArrowRight");
-  await expectFrame(page, 111);
-  await page.keyboard.press("ArrowLeft");
-  await expectFrame(page, 110);
-  await page.keyboard.press("g");
-  await page.keyboard.type("105");
-  await page.keyboard.press("Enter");
-  await expectFrame(page, 105);
-  await page.keyboard.press("ArrowRight");
   await expectFrame(page, 106);
+  await page.keyboard.press("ArrowLeft");
+  await expectFrame(page, 105);
+  await page.keyboard.press("g");
+  await page.keyboard.type("110");
+  await page.keyboard.press("Enter");
+  await expectFrame(page, 110);
+  await page.keyboard.press("ArrowRight");
+  await expectFrame(page, 111);
 });
 
 test("Space plays even just after a button was clicked", async ({ page }) => {
