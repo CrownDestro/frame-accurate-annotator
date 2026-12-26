@@ -3,6 +3,10 @@
 Draw boxes on video, and know that each box is saved on the frame you saw. The browser reports the time
 of the picture on screen, and the server's list of frame times turns it into a frame number.
 
+## Demo Video
+
+[![Watch the demo](https://img.youtube.com/vi/cqkMJwbmZSQ/hqdefault.jpg)](https://youtu.be/cqkMJwbmZSQ)
+
 ## Run it
 
 You need Docker, and port 8000 free.
