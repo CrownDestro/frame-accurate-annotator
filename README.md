@@ -78,6 +78,7 @@ is waiting, space and a little picture quality. The 15-second ferry clip took 9 
 
 ```
 docker compose run --rm app sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q"
+docker compose run --rm app bash /scripts/make_clips.sh
 ```
 
 The browser tests need Node.js, Chrome and the app running:
